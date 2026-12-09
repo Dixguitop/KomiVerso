@@ -26,73 +26,9 @@ const APK_DOWNLOAD_URL = "https://komi-verso-downloadapp.vercel.app/";
 // false no hay ningún botón ni acceso visible. Cámbialo a true para reactivarlo.
 const SUBSCRIPTIONS_ENABLED = false;
 
-// === CONFIGURACIÓN DE ANUNCIOS ===
-// 👉 Pon aquí tu key real de Adsterra (la de la unidad "Banner 300x250" del SITIO WEB, no la de la app).
-const EXOCLICK_ZONE_ID = "1112834";
-const ADSTERRA_KEY = "f9070d64740e53c83baf5a67aedd9520"; // <-- CAMBIA ESTO por la key de Adsterra de tu web
-// 👉 Social Bar es una unidad DISTINTA a la del banner de arriba. En Adsterra:
-// Websites → tu sitio → Add unit → Social Bar. Te da un <script src="...">
-// completo (no una key sola) — pega esa URL completa aquí tal cual.
-// Déjalo en "" si todavía no lo vas a usar.
-const ADSTERRA_SOCIALBAR_SRC = "https://pl31422385.profitableratecpmnetwork.com/88/49/2c/88492cdd627933789104a651e1405e6c.js"; // <-- CAMBIA ESTO por el src del script de tu Social Bar (web)
-const AD_MIN_SECONDS = 15;
-const AD_EVERY_N_CHAPTERS = 4;
-const ADSENSE_CONFIGURADO = !!EXOCLICK_ZONE_ID || !!ADSTERRA_KEY;
-const EXOCLICK_SCRIPT_SRC = "https://a.magsrv.com/ad-provider.js";
-
-// Las tres redes/formatos se piden al mismo tiempo, cada uno de forma
-// independiente. Ninguno espera a otro ni depende de que otro falle: si
-// ExoClick no devuelve anuncio, Adsterra (banner) igual se muestra, y el
-// Social Bar se dispara aparte sin importar los otros dos.
-// El Social Bar NO se pone de fondo en toda la web — solo vive dentro de
-// este iframe del gate de anuncio (15s), para no interferir con la lectura
-// normal fuera de esta pantalla.
-function buildAdHtml() {
-  return `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1" />
-<style>
-html,body{margin:0;padding:0;background:transparent;overflow:hidden;}
-.kv-ad-row{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;padding-top:6px;}
-.kv-ad-slot{width:300px;height:250px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;}
-</style>
-</head><body>
-<div class="kv-ad-row">
-  <div id="slotExoclick" class="kv-ad-slot"></div>
-  <div id="slotAdsterra" class="kv-ad-slot"></div>
-</div>
-<script>
-${EXOCLICK_ZONE_ID ? `
-(function(){
-  var ins=document.createElement("ins");
-  ins.className="eas6a97888e2";
-  ins.setAttribute("data-zoneid","${EXOCLICK_ZONE_ID}");
-  document.getElementById("slotExoclick").appendChild(ins);
-  var exo=document.createElement("script");
-  exo.async=true; exo.setAttribute("data-cfasync","false");
-  exo.src="${EXOCLICK_SCRIPT_SRC}";
-  exo.onload=function(){ try{(window.AdProvider=window.AdProvider||[]).push({serve:{}});}catch(e){} };
-  document.body.appendChild(exo);
-})();` : ``}
-${ADSTERRA_KEY ? `
-(function(){
-  var opts=document.createElement("script"); opts.type="text/javascript";
-  opts.text="atOptions = { key: '${ADSTERRA_KEY}', format: 'iframe', height: 250, width: 300, params: {} };";
-  document.getElementById("slotAdsterra").appendChild(opts);
-  var invoke=document.createElement("script"); invoke.type="text/javascript";
-  invoke.src="//www.highperformanceformat.com/${ADSTERRA_KEY}/invoke.js";
-  document.getElementById("slotAdsterra").appendChild(invoke);
-})();` : ``}
-${ADSTERRA_SOCIALBAR_SRC ? `
-(function(){
-  var bar=document.createElement("script"); bar.type="text/javascript";
-  bar.src="${ADSTERRA_SOCIALBAR_SRC}";
-  document.body.appendChild(bar);
-})();` : ``}
-</script></body></html>`;
-}
-
 const PLANS = [
-  { id: "free", nombre: "Free", precio: "$0", periodo: "", detalle: "Anuncios cada 4 capítulos" },
-  { id: "fan", nombre: "Fan", precio: "$3.50", periodo: "USD / mes", detalle: "Te quitamos los anuncios y nos estarias apoyando un montón ♥." },
+  { id: "free", nombre: "Free", precio: "$0", periodo: "", detalle: "Acceso completo al catálogo" },
+  { id: "fan", nombre: "Fan", precio: "$3.50", periodo: "USD / mes", detalle: "Nos estarías apoyando un montón ♥." },
 ];
 
 function resolveAssetUrl(src) {
@@ -1872,92 +1808,6 @@ function CommentsSection({ mangaId, chapterId, auth, setAuthModal }) {
   );
 }
 
-function useAdBlockDetected(depKey) {
-  const [blocked, setBlocked] = useState(null);
-  const [tick, setTick] = useState(0);
-  useEffect(() => {
-    let cancelled = false;
-    setBlocked(null);
-    const bait = document.createElement("div");
-    bait.className = "adsbox ad-banner ads eas6a97888e2 pub_300x250 textads banner-ads";
-    bait.style.cssText = "position:absolute;left:-9999px;top:-9999px;width:2px;height:2px;";
-    document.body.appendChild(bait);
-    const cleanup = () => { if (bait.parentNode) bait.parentNode.removeChild(bait); };
-    const timer = setTimeout(async () => {
-      const hiddenByCss = !document.body.contains(bait) || bait.offsetParent === null || bait.clientHeight === 0 || getComputedStyle(bait).display === "none";
-      cleanup();
-      let scriptBlocked = false;
-      try { await fetch(EXOCLICK_SCRIPT_SRC, { mode: "no-cors", cache: "no-store" }); }
-      catch { scriptBlocked = true; }
-      if (!cancelled) setBlocked(hiddenByCss || scriptBlocked);
-    }, 150);
-    return () => { cancelled = true; clearTimeout(timer); cleanup(); };
-  }, [depKey, tick]);
-  return [blocked, () => setTick((t) => t + 1)];
-}
-
-function AdBlockNotice({ onRetry, onBack }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-6" style={{ background: "var(--bg)", color: "var(--text)" }}>
-      <div className="max-w-sm text-center">
-        <div className="text-4xl mb-3">🛡️</div>
-        <h2 className="font-bold text-lg mb-2">Desactiva tu bloqueador de anuncios</h2>
-        <p className="text-sm mb-6" style={{ color: "var(--muted)" }}>
-          Los anuncios nos ayudan a mantener KōmiVerso gratis. Desactiva tu adblock para este sitio (o añádelo a la lista de excepciones) y vuelve a intentarlo.{SUBSCRIPTIONS_ENABLED ? " También puedes suscribirte para leer sin anuncios." : ""}
-        </p>
-        <div className="flex flex-col gap-2">
-          <Btn onClick={onRetry} className="w-full">Ya lo desactivé, reintentar</Btn>
-          <Btn variant="outline" onClick={onBack} className="w-full">Volver</Btn>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Gate de anuncio "a prueba de evasión":
-// - Mientras esté visible, se atrapa el gesto/botón "atrás" del navegador (popstate)
-//   para que no se pueda saltar el anuncio saliendo de la página.
-// - onDone solo puede llamarse cuando el contador llega a 0 (el botón está
-//   deshabilitado hasta entonces), y quien lo invoca (ReaderPage) es quien
-//   limpia la "deuda de anuncio" persistida — ver más abajo.
-function ChapterAdGate({ onDone }) {
-  const [seconds, setSeconds] = useState(AD_MIN_SECONDS);
-
-  useEffect(() => {
-    const id = setInterval(() => setSeconds((s) => (s <= 1 ? 0 : s - 1)), 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  useEffect(() => {
-    // Truco anti "atrás": empuja un estado extra al historial y, si el usuario
-    // intenta volver (gesto táctil o botón), lo volvemos a empujar en el acto,
-    // así el gate nunca desaparece por esa vía mientras no se complete.
-    window.history.pushState({ kvAdGate: true }, "");
-    const onPopState = () => { window.history.pushState({ kvAdGate: true }, ""); };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, []);
-
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 p-6 overflow-y-auto" style={{ background: "var(--bg)", color: "var(--text)" }}>
-      <span className="text-[11px] uppercase tracking-wide" style={{ color: "var(--muted)" }}>Publicidad</span>
-      <div className="flex items-center justify-center rounded-lg" style={{ width: 300, height: 530, background: "rgba(255,255,255,0.04)" }}>
-        {ADSENSE_CONFIGURADO ? (
-          <iframe
-            title="ad"
-            srcDoc={buildAdHtml()}
-            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-            style={{ width: 300, height: 530, border: 0 }}
-          />
-        ) : (
-          <p className="text-xs text-center px-3" style={{ color: "var(--muted)" }}>(Aquí se mostrará un anuncio real en cuanto conectes ExoClick y/o Adsterra, arriba en App.jsx)</p>
-        )}
-      </div>
-      <Btn disabled={seconds > 0} onClick={onDone} className="w-56">{seconds > 0 ? `Continuar (${seconds})` : "Continuar"}</Btn>
-    </div>
-  );
-}
-
 function paginateNovel(paragraphs, budget) {
   const out = [];
   let cur = [];
@@ -2005,41 +1855,16 @@ function ReaderPage({ target, nav, history, auth, goBack }) {
   const scrollRef = useRef(null);
   const autoScrollTimer = useRef(null);
   const markedReadRef = useRef(false);
-  const [adBlocked, retryAdCheck] = useAdBlockDetected(chapterId);
-  const [adGatePassed, setAdGatePassed] = useState(false);
-  const showAds = !auth?.user || auth.user.plan !== "fan";
 
   useEffect(() => {
     let active = true;
     setPages(null); setPage(0); setPercent(0); setPageError("");
     markedReadRef.current = false;
-    if (!showAds) {
-      setAdGatePassed(true);
-    } else {
-      setAdGatePassed(false);
-      (async () => {
-        // "Deuda de anuncio": si ya se determinó antes que tocaba anuncio y no
-        // se completó (el usuario salió con el gesto/botón atrás, cerró la
-        // pestaña, etc.), la deuda queda guardada y persigue al usuario sin
-        // importar a qué capítulo entre después — no se resuelve por volver
-        // atrás y reabrir el mismo capítulo (o cualquier otro).
-        let debt = !!(await sget("ad:debt"));
-        if (!debt) {
-          const key = "ad:chapterOpens";
-          let n = Number(await sget(key)) || 0;
-          n += 1;
-          await sset(key, n);
-          const needAd = n % AD_EVERY_N_CHAPTERS === 0;
-          if (needAd) { debt = true; await sset("ad:debt", true); }
-        }
-        if (active) setAdGatePassed(!debt);
-      })();
-    }
     getChapterPages(chapterId).then(p => { if (active) setPages(p); }).catch(err => { if (active) { setPages(false); setPageError(err?.detail || err?.message || ""); } });
     getChapters(mangaId).then(c => { if (active) setChapters(c); }).catch(() => { if (active) setChapters([]); });
     sget(`bookmarks:${mangaId}:${chapterId}`).then(b => { if (active) setBookmarks(b || []); });
     return () => { active = false; };
-  }, [chapterId, mangaId, showAds]);
+  }, [chapterId, mangaId]);
 
   const isNovel = !!pages && pages.type === "novel";
   const fontPx = Math.round(18 * zoom);
@@ -2128,20 +1953,6 @@ function ReaderPage({ target, nav, history, auth, goBack }) {
   const readerFgMuted = dark ? "#888" : "#666";
 
   const goToChapter = (ch) => { if (ch) nav("reader", { mangaId, chapterId: ch.id, mangaTitle, cover }); };
-
-  if (adBlocked) {
-    return <AdBlockNotice onRetry={retryAdCheck} onBack={() => (goBack ? goBack() : nav("manga", mangaId))} />;
-  }
-  if (showAds && !adGatePassed) {
-    return (
-      <ChapterAdGate
-        onDone={async () => {
-          await sset("ad:debt", false);
-          setAdGatePassed(true);
-        }}
-      />
-    );
-  }
 
   return (
     <div className={`fixed inset-0 z-50 flex flex-col ${fullscreen ? "" : ""}`} style={readerStyle}>
@@ -3393,7 +3204,7 @@ function SubscriptionModal({ open, onClose, auth, setAuthModal }) {
     <Modal open={open} onClose={onClose} title="✦ Suscripción">
       {!auth.user ? (
         <div className="text-center py-2">
-          <p className="text-sm mb-3" style={{ color: "var(--muted)" }}>Inicia sesión para suscribirte y quitar los anuncios.</p>
+          <p className="text-sm mb-3" style={{ color: "var(--muted)" }}>Inicia sesión para suscribirte y apoyar a KōmiVerso.</p>
           <Btn onClick={() => { onClose(); setAuthModal("login"); }}>Iniciar sesión</Btn>
         </div>
       ) : (
@@ -3516,7 +3327,7 @@ function FloatingButtons({ onOpenSub, onOpenSocial }) {
 const PAGO_MENSAJES = {
   exito: { texto: "¡Listo! Ya eres Fan — gracias por tu apoyo ♥", color: "#2fbf71" },
   fallo: { texto: "El pago no se pudo procesar. Puedes intentarlo de nuevo cuando quieras.", color: "#e0555c" },
-  cancelado: { texto: "Se canceló la suscripción. Seguirás sin anuncios hasta que termine el periodo ya pagado.", color: "var(--muted)" },
+  cancelado: { texto: "Se canceló la suscripción. Tu plan Fan seguirá activo hasta que termine el periodo ya pagado.", color: "var(--muted)" },
 };
 
 function PagoStatusBanner({ auth }) {

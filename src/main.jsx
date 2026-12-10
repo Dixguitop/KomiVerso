@@ -1,10 +1,13 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import "./storage-shim.js";
-import "./legacy-cleanup.js";
+import { installStorageShim } from "./services/storageShim.js";
 import App from "./App.jsx";
-import ErrorBoundary from "./ErrorBoundary.jsx";
-import "./index.css";
+import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
+import "./styles/base.css";
+import "./styles/animations.css";
+import "./styles/density.css";
+
+installStorageShim();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

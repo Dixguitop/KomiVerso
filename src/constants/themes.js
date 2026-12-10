@@ -1,0 +1,31 @@
+export const FONTS = [
+  { id: "inter", label: "Inter", family: "'Inter', sans-serif", url: "Inter:wght@400;500;600;700" },
+  { id: "manrope", label: "Manrope", family: "'Manrope', sans-serif", url: "Manrope:wght@400;500;600;700" },
+  { id: "space", label: "Space Grotesk", family: "'Space Grotesk', sans-serif", url: "Space+Grotesk:wght@400;500;700" },
+  { id: "poppins", label: "Poppins", family: "'Poppins', sans-serif", url: "Poppins:wght@400;500;600;700" },
+  { id: "nunito", label: "Nunito", family: "'Nunito', sans-serif", url: "Nunito:wght@400;600;700" },
+  { id: "lora", label: "Lora", family: "'Lora', serif", url: "Lora:wght@400;500;600;700" },
+  { id: "merriweather", label: "Merriweather", family: "'Merriweather', serif", url: "Merriweather:wght@400;700" },
+  { id: "bitter", label: "Bitter", family: "'Bitter', serif", url: "Bitter:wght@400;600;700" },
+  { id: "crimson", label: "Crimson Text", family: "'Crimson Text', serif", url: "Crimson+Text:wght@400;600;700" },
+  { id: "comic", label: "Comic Neue", family: "'Comic Neue', cursive", url: "Comic+Neue:wght@400;700" },
+  { id: "jetbrains", label: "JetBrains Mono", family: "'JetBrains Mono', monospace", url: "JetBrains+Mono:wght@400;600" },
+];
+
+export const PRESETS = [
+  { id: "tinta", label: "Tinta", mode: "dark", bg: "#0F1115", surface: "#171A21", surface2: "#1F232D", accent: "#E8543E", text: "#ECEAE6", muted: "#8B90A0", border: "#262B36" },
+  { id: "sumi", label: "Sumi-e", mode: "dark", bg: "#121212", surface: "#1B1B1B", surface2: "#242424", accent: "#D4AF37", text: "#EDEDED", muted: "#8F8F8F", border: "#2A2A2A" },
+  { id: "sakura", label: "Sakura", mode: "light", bg: "#FFF7F8", surface: "#FFFFFF", surface2: "#FDEEF0", accent: "#E8547A", text: "#2A1E22", muted: "#8A7075", border: "#F3DDE1" },
+  { id: "midnight", label: "Medianoche", mode: "dark", bg: "#0B0F1A", surface: "#121729", surface2: "#1A2038", accent: "#5B7CFA", text: "#E7E9F5", muted: "#8188A8", border: "#232A46" },
+  { id: "forest", label: "Bosque", mode: "dark", bg: "#0E1512", surface: "#151F1A", surface2: "#1C2A23", accent: "#4FCB8E", text: "#E4EEE8", muted: "#7E9689", border: "#22322A" },
+  { id: "paper", label: "Papel", mode: "light", bg: "#F7F4EC", surface: "#FFFFFF", surface2: "#EFEBDD", accent: "#B05A2E", text: "#2B2620", muted: "#847A69", border: "#E5DFCB" },
+  { id: "neon", label: "Neo Tokio", mode: "dark", bg: "#08080D", surface: "#121017", surface2: "#1B1822", accent: "#FF3D8A", text: "#F2EEFB", muted: "#8B85A0", border: "#26212E" },
+  { id: "ocean", label: "Océano", mode: "dark", bg: "#081319", surface: "#0E1E26", surface2: "#132A34", accent: "#37C9C1", text: "#E4F4F3", muted: "#7CA0A2", border: "#1B3640" },
+  { id: "lavanda", label: "Lavanda", mode: "light", bg: "#F7F5FC", surface: "#FFFFFF", surface2: "#EEE9F9", accent: "#8B5CF6", text: "#241E33", muted: "#867E99", border: "#E3DBF3" },
+  { id: "obsidiana", label: "Obsidiana", mode: "dark", bg: "#000000", surface: "#0A0A0A", surface2: "#141414", accent: "#F5F5F5", text: "#F2F2F2", muted: "#7A7A7A", border: "#1F1F1F" },
+  { id: "manhwa", label: "Webtoon", mode: "light", bg: "#FFFFFF", surface: "#F9F9FB", surface2: "#F0F1F5", accent: "#00D564", text: "#1A1A1A", muted: "#767676", border: "#E7E7EC" },
+  { id: "vino", label: "Vino", mode: "dark", bg: "#150A0D", surface: "#1E0F13", surface2: "#28141A", accent: "#D6455E", text: "#F1E4E6", muted: "#9C7E83", border: "#33191F" },
+  { id: "arena", label: "Arena", mode: "light", bg: "#FAF3E7", surface: "#FFFDF8", surface2: "#F1E5CE", accent: "#C77B3B", text: "#2E2417", muted: "#8A7B62", border: "#E9DBBB" },
+  { id: "grafito", label: "Grafito", mode: "dark", bg: "#131417", surface: "#1A1B20", surface2: "#212228", accent: "#9AA5FF", text: "#E9E9EE", muted: "#84869A", border: "#26272E" },
+  { id: "citrico", label: "Cítrico", mode: "light", bg: "#FDFBF1", surface: "#FFFFFF", surface2: "#F5F1D9", accent: "#E8A83B", text: "#242017", muted: "#8C8468", border: "#EDE6C4" },
+];

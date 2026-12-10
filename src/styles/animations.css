@@ -1,0 +1,4 @@
+@keyframes kv-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kv-slide-in { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+.kv-page-enter { animation: kv-fade-in 0.28s ease both; }
+.kv-drawer-enter { animation: kv-slide-in 0.28s ease both; }

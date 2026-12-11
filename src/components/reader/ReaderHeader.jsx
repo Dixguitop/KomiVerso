@@ -1,16 +1,23 @@
-import { ChevronLeft, Bookmark, MessageCircle, EyeOff } from "lucide-react";
+import { forwardRef } from "react";
+import { ChevronLeft, Bookmark, MessageCircle, SlidersHorizontal } from "lucide-react";
 
-export default function ReaderHeader({ title, chapterNumber, bookmarked, onBack, onToggleBookmark, onShowComments, onHide }) {
+const ReaderHeader = forwardRef(function ReaderHeader({ title, chapterNumber, bookmarked, hidden, onBack, onToggleBookmark, onShowComments, onOpenSettings }, ref) {
   return (
-    <div className="flex items-center gap-2 px-3 py-2.5 flex-shrink-0" style={{ background: "rgba(20,20,20,0.9)", backdropFilter: "blur(8px)" }}>
-      <button onClick={onBack} className="text-white"><ChevronLeft size={22} /></button>
-      <div className="flex-1 min-w-0">
-        <p className="text-white text-xs font-semibold truncate">{title}</p>
-        <p className="text-[10px]" style={{ color: "#999" }}>Cap. {chapterNumber ?? "…"}</p>
+    <header ref={ref} className={`kv-r-bar kv-r-bar--top${hidden ? " kv-r-bar--hidden" : ""}`} aria-hidden={hidden}>
+      <div className="kv-r-row">
+        <button type="button" className="kv-r-ib" onClick={onBack} aria-label="Volver"><ChevronLeft size={24} /></button>
+        <div className="kv-r-title">
+          <p className="kv-r-title-main">{title}</p>
+          <p className="kv-r-title-sub">Cap. {chapterNumber ?? "…"}</p>
+        </div>
+        <button type="button" className="kv-r-ib" data-active={bookmarked} onClick={onToggleBookmark} aria-label="Marcador" aria-pressed={bookmarked}>
+          <Bookmark size={21} fill={bookmarked ? "currentColor" : "none"} />
+        </button>
+        <button type="button" className="kv-r-ib" onClick={onShowComments} aria-label="Comentarios"><MessageCircle size={21} /></button>
+        <button type="button" className="kv-r-ib" onClick={onOpenSettings} aria-label="Ajustes"><SlidersHorizontal size={21} /></button>
       </div>
-      <button onClick={onToggleBookmark} className="text-white"><Bookmark size={18} fill={bookmarked ? "#fff" : "none"} /></button>
-      <button onClick={onShowComments} className="text-white"><MessageCircle size={18} /></button>
-      <button onClick={onHide} className="text-white"><EyeOff size={18} /></button>
-    </div>
+    </header>
   );
-}
+});
+
+export default ReaderHeader;

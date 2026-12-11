@@ -1,6 +1,7 @@
 import { BookOpen } from "lucide-react";
 import { useTheme } from "../../../contexts/ThemeContext.js";
 import { useT } from "../../../hooks/useT.js";
+import { speedToPxPerSec, clampSpeed, SPEED_MIN, SPEED_MAX } from "../../../utils/autoScroll.js";
 import DrawerScreen from "../../navigation/DrawerScreen.jsx";
 import PreferenceRow from "../PreferenceRow.jsx";
 import Chip from "../Chip.jsx";
@@ -38,11 +39,11 @@ export default function ReaderPrefsScreen({ onBack, onClose }) {
       <div className="px-4 py-3.5 rounded-xl mb-2" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-medium">{t("speed")} (auto-scroll)</span>
-          <span className="text-xs" style={{ color: "var(--muted)" }}>{prefs.scrollSpeed}</span>
+          <span className="text-xs" style={{ color: "var(--muted)" }}>{clampSpeed(prefs.scrollSpeed)} · {Math.round(speedToPxPerSec(prefs.scrollSpeed))} px/s</span>
         </div>
         <input
-          type="range" min="5" max="90"
-          value={prefs.scrollSpeed}
+          type="range" min={SPEED_MIN} max={SPEED_MAX}
+          value={clampSpeed(prefs.scrollSpeed)}
           onChange={e => setReaderPrefs({ scrollSpeed: +e.target.value })}
           className="w-full"
         />

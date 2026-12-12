@@ -9,12 +9,14 @@ export default async function handler(req, res) {
     res.statusCode = 401;
     return res.json({ error: "No autorizado" });
   }
+  // ?mode=full -> revisión completa (cron semanal); por defecto, lote inteligente (diario).
+  const mode = new URL(req.url, "https://x").searchParams.get("mode") === "full" ? "full" : "smart";
   try {
     // El servidor gratuito puede tardar en despertar: se da hasta 55 s.
     const r = await fetch(`${API_URL}/admin/sync/all`, {
       method: "POST",
       headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: "smart" }),
+      body: JSON.stringify({ mode }),
       signal: AbortSignal.timeout(55_000),
     });
     const body = await r.json().catch(() => ({}));

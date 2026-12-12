@@ -5,7 +5,8 @@
     { "source": "/((?!api/|assets/)[^.]*)", "destination": "/api/page?path=/$1" }
   ],
   "crons": [
-    { "path": "/api/cron-sync", "schedule": "0 8 * * *" }
+    { "path": "/api/cron-sync", "schedule": "0 8 * * *" },
+    { "path": "/api/cron-sync?mode=full", "schedule": "0 9 * * 0" }
   ],
   "functions": {
     "api/cron-sync.js": { "maxDuration": 60 },

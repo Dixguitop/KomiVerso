@@ -43,7 +43,8 @@ export function parseLocation(pathname, search = "") {
 
 export function buildUrl(state, slugOf) {
   const { page } = state;
-  const slug = state.mangaId != null ? slugOf(state.mangaId) : state.mangaSlug;
+  // slugHint: el slug con el que se abrió el enlace; evita caer a /obra/<id> si el registro aún no lo tiene.
+  const slug = state.mangaId != null ? (slugOf(state.mangaId) || state.slugHint || null) : state.mangaSlug;
   const base = slug ? `/${slug}` : state.mangaId != null ? `/obra/${encodeURIComponent(state.mangaId)}` : null;
   switch (page) {
     case "home": return "/";

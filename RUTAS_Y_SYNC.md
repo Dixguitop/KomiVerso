@@ -17,3 +17,9 @@
 - Render gratis se duerme: por eso el cron lo dispara Vercel (despierta el servidor). `SYNC_NODE_CRON=true` solo sirve si tu servidor no se duerme.
 - Las fuentes (ManhwaWeb y Olympus) no ofrecen avisos/webhooks: se consulta obra por obra. «Actualizar todas» revisa un lote (`SYNC_BATCH_SIZE`, 500) de obras no finalizadas, las menos comprobadas primero; «Revisión completa» consulta todo.
 - Las obras que la fuente no conoce (404) se registran como «sin fuente», nunca como éxito.
+
+## Programación automática
+- Diario (08:00 UTC = 3:00 a. m. Bogotá): lote inteligente de obras no finalizadas (`SYNC_BATCH_SIZE`).
+- Semanal, domingos (09:00 UTC = 4:00 a. m. Bogotá): revisión completa de todo el catálogo.
+- Vercel Hobby permite 2 crons; la hora exacta puede variar hasta ~1 h.
+- Mientras corre una sincronización el servidor se auto-visita cada 4 min para que Render gratis no lo duerma a mitad.

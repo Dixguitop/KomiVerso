@@ -28,7 +28,7 @@ function fromLocation(loc) {
 
 function initialState() {
   const base = fromLocation(parseLocation(window.location.pathname, window.location.search));
-  return { ...base, stack: [], seq: 0, visited: withVisited(new Set(), base.page) };
+  return { ...base, slugHint: null, stack: [], seq: 0, visited: withVisited(new Set(), base.page) };
 }
 
 function reducer(state, action) {
@@ -48,22 +48,22 @@ function reducer(state, action) {
       const stack = unchanged ? state.stack : [...state.stack.slice(-(STACK_LIMIT - 1)), snapshotOf(state)];
       return {
         page, mangaId, readerTarget, searchParam, visited, stack,
-        mangaSlug: null, pendingChapter: null, seq: unchanged ? state.seq : state.seq + 1,
+        mangaSlug: null, pendingChapter: null, slugHint: null, seq: unchanged ? state.seq : state.seq + 1,
       };
     }
     case "pop": {
       const { delta, loc } = action;
       if (delta > 0 && state.stack.length >= delta) {
         const snap = state.stack[state.stack.length - delta];
-        return { ...state, ...snap, stack: state.stack.slice(0, -delta), visited: withVisited(state.visited, snap.page) };
+        return { ...state, ...snap, slugHint: null, stack: state.stack.slice(0, -delta), visited: withVisited(state.visited, snap.page) };
       }
       const base = fromLocation(loc);
       const stack = delta < 0 ? [...state.stack.slice(-(STACK_LIMIT - 1)), snapshotOf(state)] : state.stack;
-      return { ...state, ...base, stack, visited: withVisited(state.visited, base.page) };
+      return { ...state, ...base, slugHint: null, stack, visited: withVisited(state.visited, base.page) };
     }
     case "resolved": // el slug de la URL ya tiene id (y, si procede, capítulo)
       return {
-        ...state, mangaSlug: null, pendingChapter: null, mangaId: action.mangaId,
+        ...state, mangaSlug: null, pendingChapter: null, mangaId: action.mangaId, slugHint: action.slug || null,
         readerTarget: action.readerTarget || null, page: action.readerTarget ? "reader" : "manga",
       };
     case "notfound":
@@ -136,7 +136,7 @@ export function useNavigation() {
             || chapters.find((c) => Number(c.chapter) === Number(wanted) && wanted !== "");
           if (found) readerTarget = { mangaId: manga.id, chapterId: found.id, mangaTitle: manga.title, cover: manga.cover };
         }
-        if (active) dispatch({ type: "resolved", mangaId: manga.id, readerTarget });
+        if (active) dispatch({ type: "resolved", mangaId: manga.id, readerTarget, slug: manga.slug || mangaSlug });
       } catch (err) {
         if (!active) return;
         if (err?.status === 404) dispatch({ type: "notfound" });

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { RefreshCw, Loader, CheckCircle2, AlertTriangle, BookPlus, Wrench, Clock, Search, ChevronDown } from "lucide-react";
+import { RefreshCw, Loader, CheckCircle2, AlertTriangle, BookPlus, Wrench, Clock, Search, ChevronDown, Sparkles, XCircle } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext.js";
 import { apiJson, authHeaders } from "../services/api.js";
 import { searchManga, clearMangaCaches } from "../services/mangaService.js";
@@ -8,10 +8,14 @@ import NotFoundPage from "./NotFoundPage.jsx";
 
 const POLL_MS = 2000;
 const STATUS_LABEL = {
-  running: "En curso", completed: "Completada", completed_with_errors: "Con errores", failed: "Fallida", interrupted: "Interrumpida",
+  running: "En curso", completed: "Completada", completed_with_errors: "Con errores", failed: "Fallida", interrupted: "Interrumpida", cancelled: "Cancelada",
 };
 const TRIGGER_LABEL = { manual: "Manual", cron: "Automática (Vercel)", "node-cron": "Automática (servidor)" };
 const fmt = (d) => (d ? new Date(d).toLocaleString() : "—");
+const detailsOf = (run) => (Array.isArray(run?.details) ? run.details : []);
+const summaryOf = (run) => detailsOf(run).find((d) => d.kind === "summary") || null;
+const newWorksOf = (run) => run?.newWorks ?? summaryOf(run)?.newWorks ?? 0;
+const modeLabel = (h) => (h.scope === "single" ? "Obra individual" : h.mode === "full" ? "Revisión completa" : h.mode === "new" ? "Solo obras nuevas" : "Lote inteligente");
 
 async function adminFetch(path, opts = {}) {
   return apiJson(`/admin${path}`, { ...opts, headers: { ...(await authHeaders()), ...(opts.headers || {}) } });
@@ -28,10 +32,26 @@ function Stat({ icon: Icon, label, value, tone }) {
 
 function RunDetails({ run, nav }) {
   const errors = Array.isArray(run.errors) ? run.errors : [];
-  const details = Array.isArray(run.details) ? run.details : [];
-  if (!errors.length && !details.length) return <p className="text-xs mt-2" style={{ color: "var(--muted)" }}>Sin detalles que mostrar.</p>;
+  const all = detailsOf(run);
+  const details = all.filter((d) => !d.kind);
+  const fresh = all.filter((d) => d.kind === "new");
+  const notes = summaryOf(run)?.notes || [];
+  const total = newWorksOf(run);
+  if (!errors.length && !details.length && !fresh.length && !notes.length) return <p className="text-xs mt-2" style={{ color: "var(--muted)" }}>Sin detalles que mostrar.</p>;
   return (
     <div className="mt-2 space-y-2 text-xs">
+      {fresh.length > 0 && (
+        <div>
+          <div className="font-semibold mb-1" style={{ color: "var(--text)" }}>Obras nuevas añadidas ({total})</div>
+          {fresh.map((d, i) => (
+            <button key={i} onClick={() => nav("manga", d.id)} className="block w-full text-left py-1 truncate" style={{ color: "var(--muted)" }}>
+              <span style={{ color: "var(--accent)" }}>{d.nombre || d.id}</span>
+            </button>
+          ))}
+          {total > fresh.length && <div style={{ color: "var(--muted)" }}>… y {total - fresh.length} más.</div>}
+        </div>
+      )}
+      {notes.map((n, i) => <div key={i} style={{ color: "var(--muted)" }}>{n}</div>)}
       {details.length > 0 && (
         <div>
           <div className="font-semibold mb-1" style={{ color: "var(--text)" }}>Obras con cambios</div>
@@ -65,6 +85,7 @@ export default function AdminPage({ nav, onLoginRequest }) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState(null);
   const [singleBusy, setSingleBusy] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
   const wasRunning = useRef(false);
 
   const refresh = useCallback(async () => {
@@ -90,7 +111,7 @@ export default function AdminPage({ nav, onLoginRequest }) {
     const running = Boolean(status.running);
     if (wasRunning.current && !running) clearMangaCaches(); // datos nuevos: la app los recarga
     wasRunning.current = running;
-    if (!running) return;
+    if (!running) { setCancelling(false); return; }
     const timer = setInterval(() => refresh().catch(() => {}), POLL_MS);
     return () => clearInterval(timer);
   }, [access, status.running, refresh]);
@@ -104,6 +125,17 @@ export default function AdminPage({ nav, onLoginRequest }) {
     } catch (e) {
       setMessage({ error: true, text: e.message });
     } finally { setBusy(false); }
+  };
+
+  const cancelRun = async () => {
+    setCancelling(true); setMessage(null);
+    try {
+      await adminFetch("/sync/cancel", { method: "POST" });
+      await refresh();
+    } catch (e) {
+      setCancelling(false);
+      setMessage({ error: true, text: e.message });
+    }
   };
 
   const syncOne = async (m) => {
@@ -154,9 +186,14 @@ export default function AdminPage({ nav, onLoginRequest }) {
           {run ? <Loader size={15} className="animate-spin" /> : <RefreshCw size={15} />} Actualizar todas las obras
         </Btn>
         <Btn variant="outline" onClick={() => startAll("full")} disabled={busy || Boolean(run)}>Revisión completa</Btn>
+        <div className="col-span-2">
+          <Btn variant="outline" onClick={() => startAll("new")} disabled={busy || Boolean(run)}>
+            <Sparkles size={15} /> Buscar solo obras nuevas
+          </Btn>
+        </div>
       </div>
       <p className="text-[11px] -mt-3" style={{ color: "var(--muted)" }}>
-        «Actualizar todas» revisa las obras en publicación menos comprobadas (lote configurable). «Revisión completa» consulta el catálogo entero.
+        «Actualizar todas» primero busca obras nuevas en las fuentes (ManhwaWeb y Olympus) y luego revisa las obras en publicación menos comprobadas (lote configurable). «Revisión completa» hace lo mismo con el catálogo entero. «Solo obras nuevas» únicamente da de alta las que aún no existen.
       </p>
 
       {message && (
@@ -167,12 +204,39 @@ export default function AdminPage({ nav, onLoginRequest }) {
 
       {shown && (
         <div className="space-y-3">
-          <div className="flex items-center justify-between text-xs" style={{ color: "var(--muted)" }}>
-            <span>{run ? "Sincronizando…" : `Última: ${STATUS_LABEL[shown.status] || shown.status}`}</span>
-            <span>{shown.checked}/{shown.total} comprobadas</span>
-          </div>
-          {run && <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--surface2)" }}><div className="h-full transition-all" style={{ width: `${pct}%`, background: "var(--accent)" }} /></div>}
+          {run ? (
+            <>
+              <div className="flex items-center justify-between gap-2 text-xs" style={{ color: "var(--muted)" }}>
+                <span>
+                  {cancelling || run.cancelling
+                    ? "Cancelando… termina la obra en curso y se detiene."
+                    : run.phase === "discovering"
+                      ? `Buscando obras nuevas${run.stage ? ` · ${run.stage}` : ""}…`
+                      : "Actualizando obras…"}
+                </span>
+                <span className="shrink-0">
+                  {run.phase === "discovering"
+                    ? (run.found != null ? `${run.done ?? 0}/${run.found} nuevas` : run.scanned != null ? `${run.scanned} revisadas` : "")
+                    : `${shown.checked}/${shown.total} comprobadas`}
+                </span>
+              </div>
+              <div className="h-2 rounded-full overflow-hidden" style={{ background: "var(--surface2)" }}>
+                {run.phase === "discovering" && !run.found
+                  ? <div className="h-full w-full animate-pulse" style={{ background: "var(--accent)", opacity: 0.5 }} />
+                  : <div className="h-full transition-all" style={{ width: `${run.phase === "discovering" ? Math.min(100, Math.round(((run.done ?? 0) / run.found) * 100)) : pct}%`, background: "var(--accent)" }} />}
+              </div>
+              <Btn variant="outline" onClick={cancelRun} disabled={cancelling || run.cancelling}>
+                {cancelling || run.cancelling ? <Loader size={15} className="animate-spin" /> : <XCircle size={15} />} {cancelling || run.cancelling ? "Cancelando…" : "Cancelar"}
+              </Btn>
+            </>
+          ) : (
+            <div className="flex items-center justify-between text-xs" style={{ color: "var(--muted)" }}>
+              <span>Última: {STATUS_LABEL[shown.status] || shown.status}</span>
+              <span>{shown.checked}/{shown.total} comprobadas</span>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2">
+            <div className="col-span-2"><Stat icon={Sparkles} label="Obras nuevas añadidas" value={newWorksOf(shown)} tone="var(--accent)" /></div>
             <Stat icon={CheckCircle2} label="Obras comprobadas" value={shown.checked} />
             <Stat icon={BookPlus} label="Con capítulos nuevos" value={shown.withNewChapters} tone="var(--accent)" />
             <Stat icon={Wrench} label="Con cambios de metadatos" value={shown.metadataChanged} />
@@ -208,9 +272,9 @@ export default function AdminPage({ nav, onLoginRequest }) {
           <div key={h.id} className="rounded-lg p-3" style={{ background: "var(--surface)", border: "1px solid var(--border)" }}>
             <button className="w-full flex items-center justify-between text-left" onClick={() => setOpen(open === h.id ? null : h.id)}>
               <div className="min-w-0">
-                <div className="text-sm font-semibold">{h.scope === "single" ? "Obra individual" : h.mode === "full" ? "Revisión completa" : "Lote inteligente"} · {STATUS_LABEL[h.status] || h.status}</div>
+                <div className="text-sm font-semibold">{modeLabel(h)} · {STATUS_LABEL[h.status] || h.status}</div>
                 <div className="text-[11px]" style={{ color: "var(--muted)" }}>
-                  {fmt(h.startedAt)} · {TRIGGER_LABEL[h.trigger] || h.trigger} · {h.checked}/{h.total} · +{h.newChapters} cap. · {h.failed} errores
+                  {fmt(h.startedAt)} · {TRIGGER_LABEL[h.trigger] || h.trigger} · {h.checked}/{h.total} · {newWorksOf(h)} obras nuevas · +{h.newChapters} cap. · {h.failed} errores
                 </div>
               </div>
               <ChevronDown size={16} className={open === h.id ? "rotate-180" : ""} />

@@ -14,7 +14,7 @@ export default function TabPages({ page, visited, nav, searchParam, library, his
       {name === "search" && <SearchPage nav={nav} initial={searchParam} />}
       {name === "library" && <LibraryPage library={library} history={history} nav={nav} onLoginRequest={onLoginRequest} />}
       {name === "calendar" && <CalendarPage nav={nav} library={library} />}
-      {name === "profile" && <ProfilePage library={library} history={history} onLoginRequest={onLoginRequest} />}
+      {name === "profile" && <ProfilePage library={library} history={history} nav={nav} onLoginRequest={onLoginRequest} />}
     </div>
   ));
 }

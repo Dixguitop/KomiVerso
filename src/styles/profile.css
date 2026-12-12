@@ -1,0 +1,117 @@
+/* Perfil: pestañas internas, tarjetas y gráficos. Solo usa variables del tema/acento. */
+.kv-ptabs {
+  position: sticky;
+  top: var(--kv-topbar, 56px);
+  z-index: 20;
+  background: var(--bg);
+  padding: 8px 0 10px;
+  margin: 0 -16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.kv-ptabs-scroll {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 0 16px;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.kv-ptab {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: background 0.18s, color 0.18s, border-color 0.18s, transform 0.12s;
+}
+.kv-ptab:active { transform: scale(0.97); }
+.kv-ptab[aria-selected="true"] {
+  color: var(--accent);
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+}
+.kv-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px;
+}
+.kv-card-accent {
+  background: linear-gradient(160deg, var(--accent-bg), var(--surface) 70%);
+  border: 1px solid var(--accent-border);
+}
+.kv-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+}
+.kv-badge-locked { background: var(--surface2); border-color: var(--border); color: var(--muted); }
+.kv-bar { height: 8px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
+.kv-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.5s ease; }
+.kv-chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition: background 0.15s, color 0.15s;
+}
+.kv-chip[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); }
+.kv-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 16px; /* evita el zoom automático de iOS */
+  outline: none;
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.kv-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+.kv-input[aria-invalid="true"] { border-color: var(--accent); }
+.kv-switch {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  flex: 0 0 auto;
+  transition: background 0.18s, border-color 0.18s;
+}
+.kv-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.18s, background 0.18s;
+}
+.kv-switch[aria-checked="true"] { background: var(--accent-bg); border-color: var(--accent-border); }
+.kv-switch[aria-checked="true"]::after { transform: translateX(18px); background: var(--accent); }
+.kv-bars { display: flex; align-items: flex-end; gap: 2px; height: 120px; }
+.kv-bars > div { flex: 1 1 0; min-width: 2px; border-radius: 3px 3px 0 0; background: var(--accent); transition: height 0.4s ease; }
+.kv-bars > div[data-zero="true"] { background: var(--surface2); }
+.kv-hscroll { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px; }
+@media (min-width: 640px) { .kv-ptabs { margin: 0 0 12px; } .kv-ptabs-scroll { padding: 0; } .kv-hscroll { margin: 0; padding: 2px 0; } }

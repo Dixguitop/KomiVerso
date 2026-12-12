@@ -7,6 +7,34 @@ import { DEFAULT_READER_PREFS, DEFAULT_NOTIF_PREFS, DENSITY_SCALE } from "../con
 import { readStorage, writeStorage } from "../services/storageService.js";
 import { useGoogleFont } from "../hooks/useGoogleFont.js";
 
+function parseHex(hex) {
+  const m = String(hex || "").trim().match(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (!m) return null;
+  let h = m[1];
+  if (h.length === 3) h = h.split("").map(c => c + c).join("");
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+// Variables derivadas del acento: fondo/borde translúcidos y color de texto legible encima.
+function accentVars(accent) {
+  const rgb = parseHex(accent);
+  if (!rgb) {
+    return {
+      "--accent-bg": `color-mix(in srgb, ${accent} 14%, transparent)`,
+      "--accent-border": `color-mix(in srgb, ${accent} 38%, transparent)`,
+      "--on-accent": "#fff",
+    };
+  }
+  const [r, g, b] = rgb;
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return {
+    "--accent-bg": `rgba(${r}, ${g}, ${b}, 0.14)`,
+    "--accent-border": `rgba(${r}, ${g}, ${b}, 0.38)`,
+    "--on-accent": lum > 0.62 ? "#111" : "#fff",
+  };
+}
+
 export default function ThemeProvider({ children }) {
   const [presetId, setPresetId] = useState("tinta");
   const [fontId, setFontId] = useState("inter");
@@ -65,6 +93,7 @@ export default function ThemeProvider({ children }) {
     "--surface": darkOverride ? "#050505" : preset.surface,
     "--surface2": darkOverride ? "#0d0d0d" : preset.surface2,
     "--accent": customAccent || preset.accent,
+    ...accentVars(customAccent || preset.accent),
     "--text": preset.text,
     "--muted": preset.muted,
     "--border": preset.border,

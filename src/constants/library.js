@@ -1,10 +1,11 @@
-export const STATUS_LISTS = ["leyendo", "completados", "pendientes", "pausados", "abandonados"];
+export const STATUS_LISTS = ["leyendo", "pendientes", "planeados", "completados", "pausados", "abandonados"];
 
 export const EMPTY_LIBRARY = {
   favoritos: [],
   leyendo: [],
   completados: [],
   pendientes: [],
+  planeados: [],
   pausados: [],
   abandonados: [],
 };
@@ -14,6 +15,7 @@ export const LIBRARY_TABS = [
   ["leyendo", "En lectura"],
   ["completados", "Completados"],
   ["pendientes", "Pendientes"],
+  ["planeados", "Planeados"],
   ["pausados", "Pausados"],
   ["abandonados", "Abandonados"],
   ["historial", "Historial"],

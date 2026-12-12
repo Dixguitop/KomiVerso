@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from "react";
 import { EMPTY_LIBRARY, STATUS_LISTS } from "../constants/library.js";
 import {
   fetchRemoteLibrary, fetchLocalLibrary, saveLocalLibrary,
-  setRemoteStatus, toggleRemoteFavorite,
+  setRemoteStatus, toggleRemoteFavorite, migrateLocalLibrary,
 } from "../services/libraryService.js";
 
 export function useLibrary(email) {
@@ -11,7 +11,10 @@ export function useLibrary(email) {
   const refresh = useCallback(async () => {
     if (!email) { setLib(EMPTY_LIBRARY); return; }
     try {
-      setLib(await fetchRemoteLibrary(email));
+      try { await migrateLocalLibrary(email); } catch (e) { console.warn("Migración de biblioteca pendiente", e); }
+      const remote = await fetchRemoteLibrary();
+      setLib(remote);
+      saveLocalLibrary(email, remote);
     } catch {
       const local = await fetchLocalLibrary(email);
       if (local) setLib(local);
@@ -25,13 +28,15 @@ export function useLibrary(email) {
     STATUS_LISTS.forEach(k => { next[k] = lib[k].filter(m => m.id !== manga.id); });
     if (listKey && STATUS_LISTS.includes(listKey)) next[listKey] = [{ ...manga, updatedAt: Date.now() }, ...next[listKey]];
     setLib(next);
-    if (!email) return;
+    if (!email) return true;
     try {
       await setRemoteStatus(email, manga, listKey);
       await refresh();
+      return true;
     } catch (e) {
-      console.warn("set-status API failed, local only", e);
+      console.warn("No se pudo guardar la lista en el servidor, queda solo en este dispositivo", e);
       await saveLocalLibrary(email, next);
+      return false;
     }
   }, [lib, email, refresh]);
 
@@ -44,13 +49,15 @@ export function useLibrary(email) {
         : [{ ...manga, updatedAt: Date.now() }, ...lib.favoritos],
     };
     setLib(next);
-    if (!email) return;
+    if (!email) return true;
     try {
-      await toggleRemoteFavorite(email, manga);
+      await toggleRemoteFavorite(email, manga, !has);
       await refresh();
+      return true;
     } catch (e) {
-      console.warn("toggle-favorite API failed, local only", e);
+      console.warn("No se pudo guardar el favorito en el servidor, queda solo en este dispositivo", e);
       await saveLocalLibrary(email, next);
+      return false;
     }
   }, [lib, email, refresh]);
 

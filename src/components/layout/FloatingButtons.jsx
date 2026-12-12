@@ -9,7 +9,7 @@ export default function FloatingButtons({ onOpenSocial }) {
   if (!pos) return null;
   return (
     <div
-      className="fixed z-50 select-none"
+      className="kv-fab fixed z-50 select-none"
       style={{ left: pos.x, top: pos.y, cursor: "grab", touchAction: "none" }}
       {...dragHandlers}
     >

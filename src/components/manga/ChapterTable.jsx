@@ -11,7 +11,7 @@ export default function ChapterTable({ chapters, readChapters, selected, selectM
     <table className="w-full text-sm">
       <thead>
         <tr style={{ color: "var(--muted)" }} className="text-xs text-left">
-          {selectMode && <th className="w-8"></th>}
+          {selectMode && <th className="w-9"></th>}
           <th className="py-2 font-medium">{t("chapter")}</th>
           <th className="font-medium">{t("language")}</th>
           <th className="font-medium">{t("date")}</th>
@@ -30,6 +30,7 @@ export default function ChapterTable({ chapters, readChapters, selected, selectM
             onPressEnd={handlers.clearPress}
             onPressMove={handlers.movePress}
             onRowClick={handlers.rowClick}
+            onContextMenu={handlers.contextMenu}
           />
         ))}
       </tbody>

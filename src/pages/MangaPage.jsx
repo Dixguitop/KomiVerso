@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { Loader } from "lucide-react";
+import Toast from "../components/common/Toast.jsx";
 import { useAuth } from "../contexts/AuthContext.js";
 import { useT } from "../hooks/useT.js";
 import { useMangaDetails } from "../hooks/useMangaDetails.js";
@@ -39,13 +40,29 @@ export default function MangaPage({ id, nav, library, onLoginRequest }) {
 
   const openManga = useCallback((mangaId) => nav("manga", mangaId), [nav]);
 
-  const selection = useChapterSelection({ mangaId: id, requireAuth, openChapter, setReadChapters });
+  const [notice, setNotice] = useState(null);
+  const notify = useCallback((text, kind = "ok") => setNotice({ text, kind, at: Date.now() }), []);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), 2600);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  const resolveManga = useCallback(
+    (mangaId) => (manga && String(mangaId) === String(id) ? { id: manga.id, title: manga.title, cover: manga.cover } : null),
+    [manga, id]
+  );
 
   const langCounts = useMemo(() => (chapters ? countChaptersByLang(chapters) : {}), [chapters]);
   const sortedChapters = useMemo(
     () => (chapters ? sortChapters(filterChaptersByLang(chapters, chapLang), chapOrder) : []),
     [chapters, chapLang, chapOrder]
   );
+
+  const selection = useChapterSelection({
+    mangaId: id, requireAuth, openChapter, setReadChapters, library, notify, resolveManga,
+    orderedIds: sortedChapters.map(c => c.id),
+  });
 
   if (manga === false) return <div className="p-6 text-center text-sm" style={{ color: "var(--muted)" }}>No se pudo cargar esta obra.</div>;
   if (!manga) return <div className="p-6 flex justify-center"><Loader className="animate-spin" /></div>;
@@ -87,12 +104,20 @@ export default function MangaPage({ id, nav, library, onLoginRequest }) {
       {selection.selectMode && (
         <ChapterSelectionBar
           count={selection.selected.length}
-          onSelectAll={() => selection.selectAll(sortedChapters)}
+          total={sortedChapters.length}
+          allSelected={sortedChapters.length > 0 && selection.selected.length === sortedChapters.length}
+          busy={selection.busy}
+          currentStatus={library.statusOf(manga.id)}
+          mangaTitle={manga.title}
+          notice={notice}
+          onToggleAll={() => selection.toggleAll(sortedChapters)}
           onMarkRead={() => selection.markSelected(true)}
           onMarkUnread={() => selection.markSelected(false)}
+          onApplyList={selection.applyList}
           onExit={selection.exitSelection}
         />
       )}
+      {!selection.selectMode && notice && <Toast kind={notice.kind}>{notice.text}</Toast>}
 
       {tab === "similares" && <RelatedManga related={related} onOpen={openManga} />}
 

@@ -1,3 +1,4 @@
+import { useRef, useLayoutEffect } from "react";
 import { Menu, ChevronLeft, Download } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext.js";
 import { useT } from "../../hooks/useT.js";
@@ -8,9 +9,22 @@ import Avatar from "../common/Avatar.jsx";
 export default function TopBar({ nav, onLoginRequest, canGoBack, goBack, onMenu }) {
   const t = useT();
   const { user } = useAuth();
+  const ref = useRef(null);
+
+  // Altura real de la barra superior: la usan elementos "sticky" debajo (p. ej. pestañas del perfil).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const publish = () => document.documentElement.style.setProperty("--kv-topbar", `${el.offsetHeight}px`);
+    publish();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(publish) : null;
+    ro?.observe(el);
+    window.addEventListener("resize", publish);
+    return () => { ro?.disconnect(); window.removeEventListener("resize", publish); };
+  }, []);
 
   return (
-    <div className="sticky top-0 z-30 flex items-center justify-between px-4 py-3" style={{ background: "var(--bg)", borderBottom: "1px solid var(--border)" }}>
+    <div ref={ref} className="sticky top-0 z-30 flex items-center justify-between px-4 py-3" style={{ background: "var(--bg)", borderBottom: "1px solid var(--border)" }}>
       <div className="flex items-center gap-1 min-w-0">
         <button onClick={onMenu} className="p-1 -ml-1 mr-0.5 shrink-0" style={{ color: "var(--text)" }} aria-label="Menu">
           <Menu size={22} />

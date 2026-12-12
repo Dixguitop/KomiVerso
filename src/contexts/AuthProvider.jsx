@@ -47,9 +47,18 @@ export default function AuthProvider({ children }) {
     setUser(sessionUser);
   }, [user, token]);
 
+  // Recarga el usuario desde el servidor (p. ej. tras ganar XP por logros) para no trabajar con XP antiguo.
+  const refreshUser = useCallback(async () => {
+    if (!token) return null;
+    const fresh = await fetchCurrentUser(token);
+    await saveSession(token, fresh);
+    setUser(fresh);
+    return fresh;
+  }, [token]);
+
   const auth = useMemo(
-    () => ({ user, ready, requestCode: requestLoginCode, verifyCode, logout, updateProfile }),
-    [user, ready, verifyCode, logout, updateProfile]
+    () => ({ user, ready, requestCode: requestLoginCode, verifyCode, logout, updateProfile, refreshUser }),
+    [user, ready, verifyCode, logout, updateProfile, refreshUser]
   );
 
   return <AuthContext.Provider value={auth}>{children}</AuthContext.Provider>;

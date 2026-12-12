@@ -1,0 +1,77 @@
+/* Barra contextual de selección de capítulos.
+   Se coloca justo encima de la navegación inferior (altura medida en BottomNav → --kv-bottom-nav)
+   y respeta las safe areas laterales en móviles con notch / horizontal. */
+.kv-selbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--kv-bottom-nav, 64px) + 8px);
+  z-index: 55;
+  display: flex;
+  justify-content: center;
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  pointer-events: none;
+}
+.kv-selbar-card {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 32rem;
+  max-height: calc(100dvh - var(--kv-bottom-nav, 64px) - 24px - env(safe-area-inset-top));
+  overflow: hidden auto;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--border);
+  animation: kv-selbar-in 0.18s ease-out;
+}
+@keyframes kv-selbar-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.kv-selbtn {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: transform 0.12s, background 0.15s;
+}
+.kv-selbtn:active { transform: scale(0.96); }
+.kv-selbtn[disabled] { opacity: 0.5; }
+.kv-selbtn-accent { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.kv-selbtn-soft { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); }
+
+/* Móvil apaisado / pantallas bajas: botones solo con icono para no tapar el contenido */
+@media (max-height: 480px) {
+  .kv-selbtn-label { display: none; }
+  .kv-selbar-card { border-radius: 16px; }
+}
+
+/* Mientras se selecciona, el botón flotante se oculta para no solaparse con la barra */
+body[data-kv-selecting] .kv-fab { display: none; }
+
+.kv-toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(var(--kv-bottom-nav, 64px) + 14px);
+  z-index: 56;
+  max-width: min(92vw, 28rem);
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--accent-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  animation: kv-selbar-in 0.18s ease-out;
+}

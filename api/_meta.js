@@ -7,10 +7,10 @@ export function buildMeta({ manga, siteUrl, apiOrigin, chapter }) {
   const url = `${siteUrl}/${slug}${chapter ? `/capitulo-${encodeURIComponent(chapter)}` : ""}`;
   const canonical = `${siteUrl}/${slug}`;
   const name = manga.title || "Obra";
-  const title = chapter ? `${name} – Capítulo ${chapter} | KōmiVerso` : `${name} – Leer online | KōmiVerso`;
+  const title = chapter ? `${name} – Capítulo ${chapter} | Lyria` : `${name} – Leer online | Lyria`;
   const genres = Array.isArray(manga.tags) ? manga.tags.slice(0, 6).join(", ") : "";
   const description = clip(
-    manga.synopsis || `Lee ${name} en KōmiVerso${genres ? `: ${genres}` : ""}.`, 160
+    manga.synopsis || `Lee ${name} en Lyria${genres ? `: ${genres}` : ""}.`, 160
   );
   const cover = manga.coverLarge || manga.cover;
   const image = cover ? (/^https?:/i.test(cover) ? cover : `${apiOrigin}${cover}`) : "";
@@ -28,7 +28,7 @@ export function buildMeta({ manga, siteUrl, apiOrigin, chapter }) {
   const tags = [
     `<link rel="canonical" href="${esc(canonical)}" />`,
     `<meta property="og:type" content="book" />`,
-    `<meta property="og:site_name" content="KōmiVerso" />`,
+    `<meta property="og:site_name" content="Lyria" />`,
     `<meta property="og:title" content="${esc(title)}" />`,
     `<meta property="og:description" content="${esc(description)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,

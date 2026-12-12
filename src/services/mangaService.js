@@ -58,7 +58,7 @@ async function catalogFetch(path) {
     } catch {
       detail = "";
     }
-    const err = new Error(detail ? `ManhwaWeb error ${res.status}: ${detail}` : `ManhwaWeb error ${res.status}`);
+    const err = new Error(detail ? `Catalog error ${res.status}: ${detail}` : `Catalog error ${res.status}`);
     err.status = res.status;
     err.detail = detail;
     throw err;

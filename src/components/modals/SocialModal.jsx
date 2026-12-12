@@ -14,8 +14,8 @@ export default function SocialModal({ open, onClose }) {
     <Modal open={open} onClose={onClose} title="Comunidad y apoyo">
       <SocialLink emoji="🎮" label="Únete a nuestro Discord" url={SOCIAL_LINKS.discord} />
       <SocialLink emoji="🎵" label="Síguenos en TikTok" url={SOCIAL_LINKS.tiktok} />
-      <SocialLink emoji="☕" label="Comprame un cafe" url={SOCIAL_LINKS.kofi} />
-      <p className="text-xs mt-2" style={{ color: "var(--muted)" }}>Las donaciones son voluntarias y ayudan a mejorar la app y la web.</p>
+      <SocialLink emoji="☕" label="Cómprame un café" url={SOCIAL_LINKS.kofi} />
+      <p className="text-xs mt-2" style={{ color: "var(--muted)" }}>Lyria es gratuita para todos. Apoyar en Ko-fi es totalmente voluntario y no desbloquea funciones ni cambia tu cuenta.</p>
     </Modal>
   );
 }

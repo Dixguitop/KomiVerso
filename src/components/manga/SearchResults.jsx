@@ -15,7 +15,7 @@ export default function SearchResults({ results, onRetry, onOpen }) {
   if (results === "error") {
     return (
       <div className="text-center text-sm py-10" style={{ color: "var(--muted)" }}>
-        <p className="mb-3">No se pudo conectar con KomiVerso, por favor ten paciencia y vuelve a intentarlo :).</p>
+        <p className="mb-3">No se pudo conectar con Lyria, por favor ten paciencia y vuelve a intentarlo :).</p>
         <Btn size="sm" variant="outline" onClick={onRetry}>Reintentar</Btn>
       </div>
     );

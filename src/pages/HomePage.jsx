@@ -26,7 +26,7 @@ export default function HomePage({ nav, history }) {
   if (failed && !shelves.trending && !shelves.latest) {
     return (
       <div className="p-8 text-center">
-        <p className="text-sm mb-3" style={{ color: "var(--muted)" }}>No se pudo conectar con KomiVerso, por favor ten paciencia y vuelve a intentarlo :).</p>
+        <p className="text-sm mb-3" style={{ color: "var(--muted)" }}>No se pudo conectar con Lyria, por favor ten paciencia y vuelve a intentarlo :).</p>
         <Btn size="sm" variant="outline" onClick={() => load()}>{t("retry")}</Btn>
       </div>
     );

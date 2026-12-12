@@ -15,7 +15,7 @@ export default function NotFoundPage({ nav, variant = "notfound", onRetry }) {
       <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
         {isError
           ? "Hubo un problema de conexión con el servidor. Inténtalo de nuevo."
-          : "Este enlace no corresponde a ninguna obra ni sección de KōmiVerso."}
+          : "Este enlace no corresponde a ninguna obra ni sección de Lyria."}
       </p>
       <div className="mt-6 flex justify-center gap-2">
         {isError && onRetry && <Btn onClick={onRetry}>Reintentar</Btn>}

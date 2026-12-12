@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   let html;
   try { html = await loadIndex(host); } catch {
     res.statusCode = 502;
-    return res.end("KōmiVerso no está disponible ahora mismo.");
+    return res.end("Lyria no está disponible ahora mismo.");
   }
 
   const slug = (parts[0] || "").toLowerCase();

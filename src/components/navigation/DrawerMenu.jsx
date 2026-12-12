@@ -17,7 +17,7 @@ export default function DrawerMenu({ categories, onClose, onSelectCategory, onOp
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-4 py-4" style={{ borderBottom: "1px solid var(--border)" }}>
-          <span className="font-black text-lg tracking-tight"><span style={{ color: "var(--accent)" }}>Kōmi</span>Verso</span>
+          <span className="font-black text-lg tracking-tight"><span style={{ color: "var(--accent)" }}>Ly</span>ria</span>
           <button onClick={onClose} style={{ color: "var(--muted)" }}><X size={20} /></button>
         </div>
         {user ? (

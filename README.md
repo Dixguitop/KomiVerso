@@ -1,6 +1,6 @@
-# KōmiVerso
+# Lyria
 
-Lector web de manga, manhwa y manhua construido con React, Vite y Tailwind. Consume el catálogo, la autenticación, los comentarios, el progreso y el feedback desde el backend `komiverso-server` (variable `VITE_API_URL`).
+Lector web de manga, manhwa y manhua construido con React, Vite y Tailwind. Consume el catálogo, la autenticación, los comentarios, el progreso y el feedback desde el backend de Lyria (`komiverso-server` en Render, nombre técnico que se mantiene hasta migrar el servicio) (variable `VITE_API_URL`).
 
 ## Requisitos
 
@@ -26,7 +26,7 @@ npm run preview
 
 ## Almacenamiento local
 
-`src/services/storageShim.js` expone `window.storage` sobre `localStorage` con el prefijo `mangaverso:`. Se guardan ahí las preferencias (`prefs`), la sesión (`session`), el historial (`history:<email>`), la biblioteca de respaldo (`library:<email>`), los marcadores (`bookmarks:<mangaId>:<chapterId>`) y la posición del botón flotante (`fabPos`).
+`src/services/storageShim.js` expone `window.storage` sobre `localStorage` con el prefijo `mangaverso:` (se conserva para no borrar las preferencias y sesiones ya guardadas). Se guardan ahí las preferencias (`prefs`), la sesión (`session`), el historial (`history:<email>`), la biblioteca de respaldo (`library:<email>`), los marcadores (`bookmarks:<mangaId>:<chapterId>`) y la posición del botón flotante (`fabPos`).
 
 ## Estructura
 
@@ -56,4 +56,4 @@ src/
 
 ## Apoyo
 
-El único canal de apoyo económico es Ko-fi: <https://ko-fi.com/dixguitop>.
+Lyria es completamente gratuita. El único canal de apoyo económico es el botón voluntario «Cómprame un café» de Ko-fi: <https://ko-fi.com/dixguitop>. No desbloquea funciones ni cambia permisos.

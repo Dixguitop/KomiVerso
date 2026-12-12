@@ -3,7 +3,7 @@
 ## Rutas
 - `/` inicio · `/search` · `/library` · `/calendar` · `/profile` · `/admin` (protegida)
 - `/<slug>` obra (p. ej. `/solo-leveling`) · `/<slug>/capitulo-<n>` lector · `/obra/<id>` enlace antiguo por id
-- Cualquier otra ruta → 404 con el diseño de KōmiVerso.
+- Cualquier otra ruta → 404 con el diseño de Lyria.
 - Sin dependencias nuevas: `src/utils/routes.js` + `src/hooks/useNavigation.js` sincronizan el estado con la URL (History API; atrás/adelante del navegador funcionan).
 - `vercel.json` envía `/:slug` a `api/page.js`, que devuelve el `index.html` con título, description, canonical, Open Graph, Twitter Cards y JSON-LD de la obra. Si la API falla, devuelve el HTML normal.
 

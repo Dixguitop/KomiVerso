@@ -21,7 +21,7 @@ export default function TopBar({ nav, onLoginRequest, canGoBack, goBack, onMenu 
           </button>
         )}
         <button onClick={() => nav("home")} className="font-black text-lg tracking-tight flex items-center gap-1.5 truncate">
-          <span style={{ color: "var(--accent)" }}>Kōmi</span>Verso
+          <span style={{ color: "var(--accent)" }}>Ly</span>ria
         </button>
       </div>
       <div className="flex items-center gap-2 shrink-0">

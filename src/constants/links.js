@@ -4,4 +4,4 @@ export const SOCIAL_LINKS = {
   kofi: "https://ko-fi.com/dixguitop",
 };
 
-export const APK_DOWNLOAD_URL = "https://komi-verso-downloadapp.vercel.app/";
+export const APK_DOWNLOAD_URL = "https://lyria-appdownload.vercel.app/";

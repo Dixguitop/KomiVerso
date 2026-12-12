@@ -1,0 +1,14 @@
+{
+  "rewrites": [
+    { "source": "/(search|library|calendar|profile|admin)", "destination": "/index.html" },
+    { "source": "/obra/:id", "destination": "/index.html" },
+    { "source": "/((?!api/|assets/)[^.]*)", "destination": "/api/page?path=/$1" }
+  ],
+  "crons": [
+    { "path": "/api/cron-sync", "schedule": "0 8 * * *" }
+  ],
+  "functions": {
+    "api/cron-sync.js": { "maxDuration": 60 },
+    "api/page.js": { "maxDuration": 10 }
+  }
+}

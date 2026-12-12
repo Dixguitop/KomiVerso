@@ -1,12 +1,31 @@
 import { API_URL } from "../constants/api.js";
 import { GENRE_ID_TO_NAME } from "../constants/catalog.js";
+import { registerSlug } from "./slugRegistry.js";
 
+// Cachés en memoria con caducidad: tras una sincronización, los datos nuevos
+// aparecen en minutos sin tener que desactivar la caché (la app sigue rápida).
+const CACHE_TTL_MS = 5 * 60 * 1000;
 const mangaDetailCache = new Map();
 const chaptersCache = new Map();
 
+function readCache(map, key) {
+  const hit = map.get(key);
+  if (!hit) return undefined;
+  if (Date.now() - hit.at > CACHE_TTL_MS) { map.delete(key); return undefined; }
+  return hit.value;
+}
+const writeCache = (map, key, value) => map.set(key, { value, at: Date.now() });
+
+export function clearMangaCaches() {
+  mangaDetailCache.clear();
+  chaptersCache.clear();
+}
+
 function mangaFromApi(m) {
+  registerSlug(m.id, m.slug);
   return {
     id: m.id,
+    slug: m.slug || null,
     title: m.title || "Sin título",
     altTitles: m.altTitles || [],
     synopsis: m.synopsis || "",
@@ -86,11 +105,21 @@ export async function searchManga(params = {}) {
 
 export async function getMangaById(id, forceRefresh = false) {
   const cacheKey = String(id);
-  if (!forceRefresh && mangaDetailCache.has(cacheKey)) return mangaDetailCache.get(cacheKey);
+  if (!forceRefresh) {
+    const cached = readCache(mangaDetailCache, cacheKey);
+    if (cached) return cached;
+  }
 
   const data = await catalogFetch(`/manhwa/${encodeURIComponent(id)}`);
   const manga = mangaFromApi(data);
-  mangaDetailCache.set(cacheKey, manga);
+  writeCache(mangaDetailCache, cacheKey, manga);
+  return manga;
+}
+
+export async function getMangaBySlug(slug) {
+  const data = await catalogFetch(`/manhwa/slug/${encodeURIComponent(slug)}`);
+  const manga = mangaFromApi(data);
+  writeCache(mangaDetailCache, String(manga.id), manga);
   return manga;
 }
 
@@ -120,16 +149,19 @@ function normalizeChapters(mangaId, rawChapters) {
 }
 
 export function getCachedChapters(mangaId) {
-  return chaptersCache.get(String(mangaId));
+  return readCache(chaptersCache, String(mangaId));
 }
 
 export async function getChapters(mangaId, forceRefresh = false) {
   const cacheKey = String(mangaId);
-  if (!forceRefresh && chaptersCache.has(cacheKey)) return chaptersCache.get(cacheKey);
+  if (!forceRefresh) {
+    const cached = readCache(chaptersCache, cacheKey);
+    if (cached) return cached;
+  }
 
-  const data = await getMangaById(mangaId);
+  const data = await getMangaById(mangaId, forceRefresh);
   const chapters = normalizeChapters(mangaId, data.capitulos || []);
-  chaptersCache.set(cacheKey, chapters);
+  writeCache(chaptersCache, cacheKey, chapters);
   return chapters;
 }
 

@@ -1,4 +1,5 @@
 import React from "react";
+import CrashScreen from "../lyria/CrashScreen.jsx";
 
 export default class ErrorBoundary extends React.Component {
   state = { error: null, info: null };
@@ -13,16 +14,7 @@ export default class ErrorBoundary extends React.Component {
   }
 
   render() {
-    if (this.state.error) {
-      return (
-        <div style={{ padding: 20, fontFamily: "monospace", fontSize: 12, whiteSpace: "pre-wrap" }}>
-          <h2>Algo se rompió 😬</h2>
-          <p>{String(this.state.error?.message || this.state.error)}</p>
-          <p style={{ color: "orange" }}>--- Component stack ---</p>
-          <pre>{this.state.info?.componentStack}</pre>
-        </div>
-      );
-    }
+    if (this.state.error) return <CrashScreen error={this.state.error} info={this.state.info} />;
     return this.props.children;
   }
 }

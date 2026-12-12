@@ -8,6 +8,7 @@ import "./styles/animations.css";
 import "./styles/density.css";
 import "./styles/selection.css";
 import "./styles/profile.css";
+import "./styles/lyria.css";
 
 installStorageShim();
 

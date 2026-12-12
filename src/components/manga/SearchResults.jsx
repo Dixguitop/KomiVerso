@@ -1,9 +1,13 @@
+import { useT } from "../../hooks/useT.js";
 import Btn from "../common/Btn.jsx";
+import LyriaState from "../lyria/LyriaState.jsx";
 import MangaCover from "./MangaCover.jsx";
 
 const SKELETON_SLOTS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
 export default function SearchResults({ results, onRetry, onOpen }) {
+  const t = useT();
+
   if (results === null) {
     return (
       <div className="grid grid-cols-3 gap-3">
@@ -14,15 +18,14 @@ export default function SearchResults({ results, onRetry, onOpen }) {
 
   if (results === "error") {
     return (
-      <div className="text-center text-sm py-10" style={{ color: "var(--muted)" }}>
-        <p className="mb-3">No se pudo conectar con Lyria, por favor ten paciencia y vuelve a intentarlo :).</p>
-        <Btn size="sm" variant="outline" onClick={onRetry}>Reintentar</Btn>
-      </div>
+      <LyriaState scene="error" title={t("lyErrorTitle")} message={t("lyConnectError")}>
+        <Btn size="sm" variant="outline" onClick={onRetry}>{t("retry")}</Btn>
+      </LyriaState>
     );
   }
 
   if (results.length === 0) {
-    return <p className="text-center text-sm py-10" style={{ color: "var(--muted)" }}>Sin resultados. Prueba con otros filtros.</p>;
+    return <LyriaState scene="noResults" title={t("lyNoResultsTitle")} message={t("lyNoResultsText")} />;
   }
 
   return (

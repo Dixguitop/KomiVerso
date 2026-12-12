@@ -1,11 +1,12 @@
+import { useT } from "../../hooks/useT.js";
 import Btn from "./Btn.jsx";
+import LyriaState from "../lyria/LyriaState.jsx";
 
-export default function LoginPrompt({ icon: Icon, message, onLoginRequest }) {
+export default function LoginPrompt({ message, onLoginRequest }) {
+  const t = useT();
   return (
-    <div className="p-8 text-center">
-      <Icon size={36} className="mx-auto mb-3" style={{ color: "var(--muted)" }} />
-      <p className="text-sm mb-4" style={{ color: "var(--muted)" }}>{message}</p>
-      <Btn onClick={onLoginRequest}>Iniciar sesión</Btn>
-    </div>
+    <LyriaState scene="welcome" title={t("lyLoginTitle")} message={message}>
+      <Btn onClick={onLoginRequest}>{t("login")}</Btn>
+    </LyriaState>
   );
 }

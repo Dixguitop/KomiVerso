@@ -15,7 +15,7 @@ export default function AchievementsTab({ data }) {
     [logros, cat]
   );
 
-  if (!logros.length) return <EmptyState icon={Trophy}>No se pudieron cargar tus logros.</EmptyState>;
+  if (!logros.length) return <EmptyState icon={Trophy} scene="error">No se pudieron cargar tus logros.</EmptyState>;
 
   const done = logros.filter(l => l.desbloqueado).length;
   const xp = logros.filter(l => l.desbloqueado).reduce((a, l) => a + l.xp, 0);

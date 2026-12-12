@@ -1,12 +1,15 @@
 import { useCallback } from "react";
 import { RotateCcw, Clock, TrendingUp, Sparkles, Star, PlusCircle } from "lucide-react";
 import { useT } from "../hooks/useT.js";
+import { useAuth } from "../contexts/AuthContext.js";
 import { useHomeShelves } from "../hooks/useHomeShelves.js";
 import Btn from "../components/common/Btn.jsx";
 import ShelfRow from "../components/common/ShelfRow.jsx";
 import MangaCover from "../components/manga/MangaCover.jsx";
 import CoverSkeletonRow from "../components/manga/CoverSkeletonRow.jsx";
 import ContinueReadingCard from "../components/manga/ContinueReadingCard.jsx";
+import LyriaState from "../components/lyria/LyriaState.jsx";
+import WelcomeCard from "../components/lyria/WelcomeCard.jsx";
 
 const SHELVES = [
   { id: "trending", titleKey: "trending", Icon: TrendingUp, seeAll: { sort: "followedCount" } },
@@ -16,8 +19,9 @@ const SHELVES = [
   { id: "newTitles", titleKey: "newTitles", prefix: "🆕 ", Icon: PlusCircle, seeAll: { sort: "createdAt" } },
 ];
 
-export default function HomePage({ nav, history }) {
+export default function HomePage({ nav, history, onLoginRequest }) {
   const t = useT();
+  const { user } = useAuth();
   const { shelves, failed, refreshing, load } = useHomeShelves();
   const openManga = useCallback((id) => nav("manga", id), [nav]);
 
@@ -25,15 +29,15 @@ export default function HomePage({ nav, history }) {
 
   if (failed && !shelves.trending && !shelves.latest) {
     return (
-      <div className="p-8 text-center">
-        <p className="text-sm mb-3" style={{ color: "var(--muted)" }}>No se pudo conectar con Lyria, por favor ten paciencia y vuelve a intentarlo :).</p>
+      <LyriaState scene="error" title={t("lyErrorTitle")} message={t("lyConnectError")}>
         <Btn size="sm" variant="outline" onClick={() => load()}>{t("retry")}</Btn>
-      </div>
+      </LyriaState>
     );
   }
 
   return (
     <div className="pb-6 pt-2 kv-page-enter">
+      {!user && <WelcomeCard onLogin={onLoginRequest} />}
       <div className="flex items-center justify-between px-4 mb-3">
         <span className="text-xs" style={{ color: "var(--muted)" }}>{refreshing ? t("searchingNews") : t("contentLoaded")}</span>
         <button onClick={() => load(true)} disabled={refreshing} className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-medium disabled:opacity-50" style={{ background: "var(--surface2)" }}>

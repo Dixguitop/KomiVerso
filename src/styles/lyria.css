@@ -1,0 +1,117 @@
+/* Ilustraciones de Lyria: composición, entrada y movimiento.
+   Todo el color sale de las variables del tema (--accent, --surface…): el resplandor y la sombra
+   siguen al acento activo. Solo se animan transform y opacity (sin repintados costosos). */
+
+.kv-ly {
+  position: relative;
+  display: block;
+  width: var(--ly-w, 180px);
+  max-width: 100%;
+  margin-inline: auto;
+  isolation: isolate;
+  animation: kv-ly-in 0.62s cubic-bezier(0.22, 1.25, 0.36, 1) both;
+}
+.kv-ly--inline { display: inline-block; margin-inline: 0; vertical-align: middle; }
+
+.kv-ly-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+}
+
+/* Resplandor del acento detrás del personaje */
+.kv-ly--aura::before {
+  content: "";
+  position: absolute;
+  inset: 6% 4% 2%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #E8543E) 30%, transparent), transparent 74%);
+  filter: blur(14px);
+  animation: kv-ly-aura 5.2s ease-in-out infinite;
+}
+/* Sombra de contacto con el suelo, tintada con el acento */
+.kv-ly--ground::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: -3%;
+  height: 7%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent, #E8543E) 34%, transparent), transparent);
+  filter: blur(5px);
+}
+.kv-ly--round .kv-ly-img { border-radius: 50%; }
+.kv-ly--round.kv-ly--aura::before { inset: -6%; border-radius: 50%; filter: blur(10px); }
+
+/* Entrada escalonada del texto y las acciones */
+.kv-ly-rise { animation: kv-ly-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
+
+/* Composición de los estados */
+.kv-ly-state { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 40px 24px; width: 100%; min-width: 0; }
+.kv-ly-state--compact { padding: 20px 16px; }
+.kv-ly-state--row { flex-direction: row; text-align: left; gap: 14px; padding: 14px 16px; align-items: center; }
+.kv-ly-state--row .kv-ly { margin-inline: 0; flex: 0 0 auto; }
+.kv-ly-title { margin-top: 14px; font-size: 1.125rem; font-weight: 900; letter-spacing: -0.01em; }
+.kv-ly-state--row .kv-ly-title { margin-top: 0; font-size: 0.9rem; }
+.kv-ly-text { margin-top: 6px; font-size: 0.875rem; line-height: 1.45; max-width: 26rem; }
+.kv-ly-actions { margin-top: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.kv-ly-state--row .kv-ly-actions { margin-top: 10px; justify-content: flex-start; }
+
+/* Pantalla de carga */
+.kv-ly-screen { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 24px; }
+.kv-ly-load { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 2px; }
+.kv-ly-label { margin-top: 12px; font-size: 0.8125rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.kv-ly-dots { display: inline-flex; gap: 3px; }
+.kv-ly-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--accent, #E8543E); animation: kv-ly-dot 1.2s ease-in-out infinite; }
+.kv-ly-dots i:nth-child(2) { animation-delay: 0.15s; }
+.kv-ly-dots i:nth-child(3) { animation-delay: 0.3s; }
+
+/* Aviso de conexión */
+.kv-ly-banner { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 0; right: 0; z-index: 95; display: flex; justify-content: center; padding: 0 12px; pointer-events: none; }
+.kv-ly-banner > div { pointer-events: auto; display: flex; align-items: center; gap: 10px; max-width: 28rem; width: 100%; padding: 8px 14px 8px 8px; border-radius: 16px; background: var(--surface); border: 1px solid var(--accent-border, var(--border)); box-shadow: 0 8px 28px color-mix(in srgb, var(--accent, #E8543E) 22%, transparent); animation: kv-ly-drop 0.45s cubic-bezier(0.22, 1.2, 0.36, 1) both; }
+
+/* Movimientos de cada pose (solo transform) */
+.kv-ly-m-float   { animation: kv-ly-float 4.8s ease-in-out infinite; }
+.kv-ly-m-breathe { animation: kv-ly-breathe 3.6s ease-in-out infinite; }
+.kv-ly-m-sway    { animation: kv-ly-sway 5.2s ease-in-out infinite; }
+.kv-ly-m-sob     { animation: kv-ly-sob 6s ease-in-out infinite; }
+.kv-ly-m-pop     { animation: kv-ly-pop 3.2s ease-in-out infinite; }
+.kv-ly-m-wobble  { animation: kv-ly-wobble 3.6s ease-in-out infinite; }
+
+@keyframes kv-ly-in { 0% { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.92); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes kv-ly-rise { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+@keyframes kv-ly-aura { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+@keyframes kv-ly-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -6px, 0); } }
+@keyframes kv-ly-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.022, 1.03); } }
+@keyframes kv-ly-sway { 0%, 100% { transform: rotate(-1.1deg); } 50% { transform: rotate(1.1deg); } }
+@keyframes kv-ly-sob {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  40% { transform: translate3d(0, 2px, 0) scale(1.005); }
+  86% { transform: translate3d(0, 0, 0); }
+  88% { transform: translate3d(-2px, 0, 0); }
+  90% { transform: translate3d(2px, 0, 0); }
+  92% { transform: translate3d(-2px, 0, 0); }
+  94% { transform: translate3d(1px, 0, 0); }
+  96% { transform: translate3d(0, 0, 0); }
+}
+@keyframes kv-ly-pop {
+  0%, 62%, 100% { transform: translate3d(0, 0, 0) scale(1, 1); }
+  70% { transform: translate3d(0, 1px, 0) scale(1.03, 0.96); }
+  80% { transform: translate3d(0, -9px, 0) scale(0.98, 1.03); }
+  90% { transform: translate3d(0, 0, 0) scale(1.02, 0.98); }
+}
+@keyframes kv-ly-wobble { 0%, 100% { transform: rotate(-1.4deg) translate3d(0, 0, 0); } 50% { transform: rotate(1.4deg) translate3d(0, -3px, 0); } }
+@keyframes kv-ly-dot { 0%, 80%, 100% { transform: translate3d(0, 0, 0); opacity: 0.45; } 40% { transform: translate3d(0, -4px, 0); opacity: 1; } }
+@keyframes kv-ly-drop { from { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.97); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kv-ly, .kv-ly-img, .kv-ly--aura::before, .kv-ly-rise, .kv-ly-dots i, .kv-ly-banner > div { animation: none !important; }
+  .kv-ly--aura::before { opacity: 0.85; }
+}

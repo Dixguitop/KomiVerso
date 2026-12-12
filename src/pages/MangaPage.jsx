@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Loader } from "lucide-react";
 import Toast from "../components/common/Toast.jsx";
 import { useAuth } from "../contexts/AuthContext.js";
 import { useT } from "../hooks/useT.js";
@@ -13,6 +12,9 @@ import ChapterFilters from "../components/manga/ChapterFilters.jsx";
 import ChapterTable from "../components/manga/ChapterTable.jsx";
 import ChapterSelectionBar from "../components/manga/ChapterSelectionBar.jsx";
 import RelatedManga from "../components/manga/RelatedManga.jsx";
+import Btn from "../components/common/Btn.jsx";
+import LyriaState from "../components/lyria/LyriaState.jsx";
+import LyriaLoader from "../components/lyria/LyriaLoader.jsx";
 import CommentsSection from "../components/comments/CommentsSection.jsx";
 
 const SYNOPSIS_LIMIT = 500;
@@ -64,8 +66,15 @@ export default function MangaPage({ id, nav, library, onLoginRequest }) {
     orderedIds: sortedChapters.map(c => c.id),
   });
 
-  if (manga === false) return <div className="p-6 text-center text-sm" style={{ color: "var(--muted)" }}>No se pudo cargar esta obra.</div>;
-  if (!manga) return <div className="p-6 flex justify-center"><Loader className="animate-spin" /></div>;
+  if (manga === false) {
+    return (
+      <LyriaState scene="unavailable" title={t("lyUnavailableTitle")} message={t("lyUnavailableText")}>
+        <Btn onClick={() => nav("search")}>{t("lySearchWorks")}</Btn>
+        <Btn variant="outline" onClick={() => nav("home")}>{t("lyGoHome")}</Btn>
+      </LyriaState>
+    );
+  }
+  if (!manga) return <LyriaLoader variant="page" scene="reading" label={t("lyLoading")} />;
 
   const tabLabels = { capitulos: t("chapters"), similares: t("similar"), comentarios: t("comments") };
   const noChapters = chapters !== null && sortedChapters.length === 0;
@@ -95,8 +104,8 @@ export default function MangaPage({ id, nav, library, onLoginRequest }) {
               onToggleOrder={() => setChapOrder(o => (o === "desc" ? "asc" : "desc"))}
             />
           )}
-          {chapters === null ? <div className="flex justify-center py-8"><Loader className="animate-spin" size={20} /></div>
-            : noChapters ? <p className="text-sm py-6 text-center" style={{ color: "var(--muted)" }}>{t("noChapters")}</p>
+          {chapters === null ? <LyriaLoader variant="inline" scene="reading" label={t("lyLoadingChapters")} />
+            : noChapters ? <LyriaState scene="unavailable" compact message={t("noChapters")} />
             : <ChapterTable chapters={sortedChapters} readChapters={readChapters} selected={selection.selected} selectMode={selection.selectMode} handlers={selection} />}
         </div>
       )}

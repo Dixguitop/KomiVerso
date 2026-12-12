@@ -7,7 +7,7 @@ export default function LibraryGrid({ items, coverSize, onOpenManga }) {
 
   return (
     <div className={`px-4 grid ${columns} gap-x-3 gap-y-4`}>
-      {items.length === 0 ? <p className="text-sm col-span-full" style={{ color: "var(--muted)" }}>Lista vacía.</p> : items.map(m => <MangaCover key={m.id} manga={m} onOpen={onOpenManga} />)}
+      {items.map(m => <MangaCover key={m.id} manga={m} onOpen={onOpenManga} />)}
     </div>
   );
 }

@@ -24,7 +24,7 @@ export default function SummaryTab({ user, data, fallback, prefs, onGoTo }) {
   return (
     <div className="space-y-4">
       <Card accent className="flex flex-col items-center text-center">
-        <Avatar user={user} className="w-24 h-24 rounded-full text-3xl font-bold" fallbackText={(user.username || "?")[0].toUpperCase()} />
+        <Avatar user={user} lyriaFallback className="w-24 h-24 rounded-full text-3xl font-bold" fallbackText={(user.username || "?")[0].toUpperCase()} />
         <h1 className="font-bold text-xl mt-3 break-words max-w-full">{user.username}</h1>
         {prefs.showEmail && <p className="text-xs" style={{ color: "var(--muted)" }}>{user.email}</p>}
         {user.activeTitle ? (

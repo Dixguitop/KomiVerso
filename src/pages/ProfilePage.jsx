@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { User, Trophy, X, Loader2, AlertCircle, RotateCcw } from "lucide-react";
+import { X, RotateCcw } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext.js";
 import { useProfileData } from "../hooks/useProfileData.js";
 import { useProfilePrefs } from "../hooks/useProfilePrefs.js";
@@ -13,11 +13,13 @@ import StatsTab from "../components/profile/tabs/StatsTab.jsx";
 import PrefsTab from "../components/profile/tabs/PrefsTab.jsx";
 import EditTab from "../components/profile/tabs/EditTab.jsx";
 import { Card } from "../components/profile/ui.jsx";
+import LyriaArt from "../components/lyria/LyriaArt.jsx";
+import LyriaLoader from "../components/lyria/LyriaLoader.jsx";
 
 export default function ProfilePage({ library, history, nav, onLoginRequest }) {
   const { user, refreshUser } = useAuth();
   if (!user) {
-    return <LoginPrompt icon={User} message="Inicia sesión para ver tu perfil." onLoginRequest={onLoginRequest} />;
+    return <LoginPrompt message="Inicia sesión para ver tu perfil." onLoginRequest={onLoginRequest} />;
   }
   return <ProfileContent user={user} refreshUser={refreshUser} library={library} history={history} nav={nav} />;
 }
@@ -40,7 +42,7 @@ function ProfileContent({ user, refreshUser, library, history, nav }) {
     <div className="pt-3 pb-8 px-4">
       {nuevos && prefs.announceUnlocks && (
         <Card accent className="mb-3 flex items-start gap-3" role="status">
-          <Trophy size={20} style={{ color: "var(--accent)", flex: "0 0 auto", marginTop: 2 }} />
+          <LyriaArt scene="success" size={72} aura={false} ground={false} inline className="flex-shrink-0" />
           <div className="flex-1 text-sm">
             <p className="font-bold">{nuevos.logros.length ? "¡Logros desbloqueados!" : "¡Títulos desbloqueados!"}{nuevos.xp ? ` +${nuevos.xp} XP` : ""}</p>
             <p className="text-xs" style={{ color: "var(--muted)" }}>{[...nuevos.logros.map(l => l.nombre), ...nuevos.titulos].join(" · ")}</p>
@@ -51,10 +53,10 @@ function ProfileContent({ user, refreshUser, library, history, nav }) {
 
       <ProfileTabs active={tab} onChange={setTab} />
 
-      {needsData && loading && !data && <div className="flex justify-center py-10"><Loader2 className="animate-spin" style={{ color: "var(--accent)" }} /></div>}
+      {needsData && loading && !data && <LyriaLoader variant="page" />}
       {needsData && error && !data && (
         <Card className="mb-4 flex items-center gap-3">
-          <AlertCircle size={18} style={{ color: "var(--accent)", flex: "0 0 auto" }} />
+          <LyriaArt scene="error" size={64} aura={false} ground={false} inline className="flex-shrink-0" />
           <p className="text-xs flex-1" style={{ color: "var(--muted)" }}>{error}</p>
           <button onClick={reload} className="kv-chip flex items-center gap-1.5"><RotateCcw size={13} /> Reintentar</button>
         </Card>

@@ -1,6 +1,7 @@
 import { API_URL } from "../constants/api.js";
 import { GENRE_ID_TO_NAME } from "../constants/catalog.js";
 import { registerSlug } from "./slugRegistry.js";
+import { reportMaintenance } from "./maintenance.js";
 
 // Cachés en memoria con caducidad: tras una sincronización, los datos nuevos
 // aparecen en minutos sin tener que desactivar la caché (la app sigue rápida).
@@ -55,6 +56,7 @@ async function catalogFetch(path) {
     try {
       const body = await res.json();
       detail = body?.detail || body?.error || "";
+      reportMaintenance(res, body);
     } catch {
       detail = "";
     }

@@ -1,5 +1,4 @@
-import { lazy, Suspense, useState, useCallback } from "react";
-import { Loader } from "lucide-react";
+import { lazy, Suspense, useState, useCallback, useEffect } from "react";
 import { useAuth } from "../../contexts/AuthContext.js";
 import { useNavigation } from "../../hooks/useNavigation.js";
 import { useLibrary } from "../../hooks/useLibrary.js";
@@ -10,6 +9,11 @@ import FloatingButtons from "./FloatingButtons.jsx";
 import TabPages from "./TabPages.jsx";
 import AuthModals from "../modals/AuthModals.jsx";
 import SocialModal from "../modals/SocialModal.jsx";
+import LyriaLoader from "../lyria/LyriaLoader.jsx";
+import OfflineBanner from "../lyria/OfflineBanner.jsx";
+import MaintenanceScreen from "../lyria/MaintenanceScreen.jsx";
+import { useMaintenance } from "../../hooks/useMaintenance.js";
+import { warmScenes } from "../../constants/illustrations.js";
 
 const MangaPage = lazy(() => import("../../pages/MangaPage.jsx"));
 const ReaderPage = lazy(() => import("../../pages/ReaderPage.jsx"));
@@ -18,10 +22,6 @@ const NotFoundPage = lazy(() => import("../../pages/NotFoundPage.jsx"));
 const SideDrawer = lazy(() => import("../navigation/SideDrawer.jsx"));
 
 const BOTTOM_NAV_HEIGHT = 64;
-
-function PageSpinner() {
-  return <div className="p-6 flex justify-center"><Loader className="animate-spin" /></div>;
-}
 
 export default function AppLayout() {
   const auth = useAuth();
@@ -32,6 +32,13 @@ export default function AppLayout() {
   const [socialOpen, setSocialOpen] = useState(false);
   const library = useLibrary(auth.user?.email);
   const history = useHistory(auth.user?.email, auth);
+  const maintenance = useMaintenance();
+
+  // La ilustración de error debe estar en caché antes de que se caiga la red.
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+    idle(() => warmScenes(["error", "avatar"]));
+  }, []);
 
   const requestLogin = useCallback(() => setAuthModal("login"), []);
   const openMenu = useCallback(() => { setDrawerRequested(true); setMenuOpen(true); }, []);
@@ -39,7 +46,8 @@ export default function AppLayout() {
   const openSocial = useCallback(() => setSocialOpen(true), []);
   const closeSocial = useCallback(() => setSocialOpen(false), []);
 
-  if (!auth.ready) return <div className="h-screen flex items-center justify-center"><Loader className="animate-spin" /></div>;
+  if (maintenance) return <MaintenanceScreen />;
+  if (!auth.ready) return <LyriaLoader variant="screen" />;
 
   const isReader = page === "reader" && !resolving;
 
@@ -53,9 +61,9 @@ export default function AppLayout() {
         </Suspense>
       )}
 
-      <Suspense fallback={<PageSpinner />}>
+      <Suspense fallback={<LyriaLoader variant="page" />}>
         {resolving ? (
-          resolveError ? <NotFoundPage nav={nav} variant="error" onRetry={retryResolve} /> : <PageSpinner />
+          resolveError ? <NotFoundPage nav={nav} variant="error" onRetry={retryResolve} /> : <LyriaLoader variant="page" />
         ) : (
           <>
             <TabPages page={page} visited={visited} nav={nav} searchParam={searchParam} library={library} history={history.history} onLoginRequest={requestLogin} />
@@ -67,6 +75,7 @@ export default function AppLayout() {
         )}
       </Suspense>
 
+      <OfflineBanner />
       {!isReader && <BottomNav page={page} nav={nav} />}
       {!isReader && <FloatingButtons onOpenSocial={openSocial} />}
       <SocialModal open={socialOpen} onClose={closeSocial} />

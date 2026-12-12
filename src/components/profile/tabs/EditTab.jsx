@@ -93,7 +93,7 @@ export default function EditTab({ user }) {
         <SectionTitle icon={Camera}>Foto de perfil</SectionTitle>
         <div className="flex items-center gap-4">
           <button onClick={() => fileRef.current?.click()} className="relative flex-shrink-0 rounded-full" aria-label="Cambiar foto" style={{ boxShadow: avatarDraft ? "0 0 0 3px var(--accent)" : "0 0 0 1px var(--border)" }}>
-            <Avatar user={{ avatar: preview }} className="w-24 h-24 rounded-full text-3xl font-bold" fallbackText={(username || user.username || "?")[0].toUpperCase()} />
+            <Avatar user={{ avatar: preview }} lyriaFallback className="w-24 h-24 rounded-full text-3xl font-bold" fallbackText={(username || user.username || "?")[0].toUpperCase()} />
             <span className="absolute -bottom-1 -right-1 kv-badge w-9 h-9 rounded-full" style={{ background: "var(--surface)" }}>
               {imgBusy ? <Loader2 size={16} className="animate-spin" /> : <Camera size={16} />}
             </span>

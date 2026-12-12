@@ -30,7 +30,7 @@ export default function TitlesTab({ user, data }) {
     }
   };
 
-  if (!sorted.length) return <EmptyState icon={Award}>Lee capítulos para desbloquear tus primeros títulos.</EmptyState>;
+  if (!sorted.length) return <EmptyState icon={Award} scene="empty">Lee capítulos para desbloquear tus primeros títulos.</EmptyState>;
 
   return (
     <div className="space-y-3">

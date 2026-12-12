@@ -1,21 +1,22 @@
 import { useEffect, useMemo, useRef, useState, memo } from "react";
-import { Loader, ChevronRight, ImageOff, RefreshCw } from "lucide-react";
+import { ChevronRight, RefreshCw } from "lucide-react";
 import { resolveAssetUrl } from "../../utils/assets.js";
+import { useT } from "../../hooks/useT.js";
 import Btn from "../common/Btn.jsx";
+import LyriaArt from "../lyria/LyriaArt.jsx";
+import LyriaState from "../lyria/LyriaState.jsx";
+import LyriaLoader from "../lyria/LyriaLoader.jsx";
 import NovelText from "./NovelText.jsx";
 
 const EAGER_COUNT = 3;
 const NEAR_MARGIN = "150% 0px 150% 0px";
 
-function ReaderMessage({ color, children }) {
-  return (
-    <div className="h-full flex flex-col items-center justify-center gap-3 px-6 text-center text-sm" style={{ color }}>
-      {children}
-    </div>
-  );
+function ReaderMessage({ children }) {
+  return <div className="h-full overflow-y-auto flex items-center justify-center">{children}</div>;
 }
 
 const ReaderImage = memo(function ReaderImage({ src, idx, active, fit }) {
+  const t = useT();
   const [status, setStatus] = useState("idle");
   const [tries, setTries] = useState(0);
   const url = useMemo(() => {
@@ -35,9 +36,9 @@ const ReaderImage = memo(function ReaderImage({ src, idx, active, fit }) {
       )}
       {status === "error" && (
         <div className="kv-r-imgerr">
-          <ImageOff size={26} />
-          <span>No se pudo cargar la página {idx + 1}</span>
-          <button type="button" className="kv-r-action" onClick={() => { setStatus("idle"); setTries(t => t + 1); }}><RefreshCw size={16} /><span>Reintentar</span></button>
+          <LyriaArt scene="error" size={96} aura={false} ground={false} />
+          <span>{t("lyImgErr")} {idx + 1}</span>
+          <button type="button" className="kv-r-action" onClick={() => { setStatus("idle"); setTries(t => t + 1); }}><RefreshCw size={16} /><span>{t("retry")}</span></button>
         </div>
       )}
     </div>
@@ -83,25 +84,28 @@ export default function ReaderContent({
   pages, pageError, onRetry, imgs, isNovel, mode, fit, zoom, fontPx, serif,
   novelColor, filter, page, scrollRef, onScroll, nextChapter, onNextChapter, fg, fgMuted,
 }) {
+  const t = useT();
+
   if (pages === null) {
-    return <div className="h-full flex items-center justify-center"><Loader className="animate-spin" style={{ color: fg }} /></div>;
+    return <LyriaLoader variant="inline" scene="reading" label={t("lyPreparing")} color={fg} mutedColor={fgMuted} fill />;
   }
 
   if (pages === false) {
     return (
-      <ReaderMessage color={fg}>
-        <p>No se pudieron cargar las páginas.</p>
-        {pageError && <p className="text-xs opacity-70">{pageError}</p>}
-        <Btn size="sm" variant="outline" onClick={onRetry}>Reintentar</Btn>
+      <ReaderMessage>
+        <LyriaState scene="error" title={t("lyPageErrTitle")} message={pageError || t("lyErrorText")} color={fg} mutedColor={fgMuted}>
+          <Btn size="sm" variant="outline" onClick={onRetry}>{t("retry")}</Btn>
+        </LyriaState>
       </ReaderMessage>
     );
   }
 
   if (imgs.length === 0) {
     return (
-      <ReaderMessage color={fg}>
-        <p>Este capítulo no tiene páginas disponibles.</p>
-        <Btn size="sm" variant="outline" onClick={onRetry}>Reintentar</Btn>
+      <ReaderMessage>
+        <LyriaState scene="unavailable" message={t("lyEmptyChapter")} color={fg} mutedColor={fgMuted}>
+          <Btn size="sm" variant="outline" onClick={onRetry}>{t("retry")}</Btn>
+        </LyriaState>
       </ReaderMessage>
     );
   }
@@ -117,7 +121,7 @@ export default function ReaderContent({
         <div className="kv-r-end" style={{ color: fg }}>
           {nextChapter
             ? <button type="button" className="kv-r-bigbtn" onClick={onNextChapter}>Siguiente capítulo <ChevronRight size={20} /></button>
-            : <p style={{ color: fgMuted }}>Fin del capítulo</p>}
+            : <LyriaState scene="success" compact size="sm" title={t("lyChapterEndTitle")} message={t("lyChapterEndText")} color={fg} mutedColor={fgMuted} />}
         </div>
       </div>
     );

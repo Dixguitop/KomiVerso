@@ -36,6 +36,7 @@ src/
 ├── App.jsx                   proveedores y layout
 ├── components/
 │   ├── common/               Btn, Modal, Field, Avatar, Reveal, ProxyImg, ShelfRow, LoginPrompt, ErrorBoundary
+│   ├── lyria/                LyriaArt, LyriaState, LyriaLoader, CrashScreen, MaintenanceScreen, OfflineBanner, WelcomeCard
 │   ├── layout/               AppLayout, TabPages, TopBar, BottomNav, FloatingButtons, ThemedRoot
 │   ├── navigation/           SideDrawer, DrawerMenu, DrawerScreen, drawerScreens
 │   ├── modals/               AuthModals, SocialModal, ReportModal, SuggestionModal, TextInfoModal
@@ -51,8 +52,30 @@ src/
 ├── services/                 API, catálogo, autenticación, progreso, biblioteca, comentarios, feedback, almacenamiento
 ├── utils/                    capítulos, formato, gamificación, imágenes, novelas, URLs de recursos
 ├── constants/                catálogo, temas, idiomas, navegación, preferencias, enlaces y traducciones
-└── styles/                   base (Tailwind), animaciones y densidad
+└── styles/                   base (Tailwind), animaciones, densidad y lyria.css (ilustraciones)
 ```
+
+## Ilustraciones de Lyria
+
+Las 10 ilustraciones viven en `src/assets/lyria/` (WebP con transparencia) y se registran **una sola vez** en `src/constants/illustrations.js`. La app nunca referencia un archivo: pide una *escena* a `LyriaState`, `LyriaLoader` o `LyriaArt` y el registro decide la pose.
+
+| Escena | Pose | Dónde se usa |
+| --- | --- | --- |
+| `loading` | dormida + rueda de carga | pantalla inicial, carga de páginas y secciones |
+| `reading` | leyendo | preparar capítulos, carga de capítulos de una obra, historial vacío |
+| `welcome` | de pie con su peluche | invitación a iniciar sesión (biblioteca, perfil) |
+| `empty` / `unavailable` | encogida de hombros | favoritos y listas vacías, obra no disponible, sin capítulos, vacíos del perfil |
+| `noResults` | pensativa con «?» | búsquedas sin resultados, sin recomendaciones |
+| `error` | llorando | errores de conexión, de carga de páginas/imágenes, de envío, error inesperado |
+| `notFound` | cartel 404 | rutas inexistentes |
+| `maintenance` | casco y llave | pantalla de mantenimiento, sincronización en curso (admin) |
+| `success` | guiño y corazón | gracias tras enviar reporte/sugerencia, fin de capítulo, sin comentarios, logros, bienvenida |
+| `avatar` | retrato circular | avatar por defecto del perfil, aviso sin conexión, menú lateral |
+
+- El resplandor y la sombra usan `--accent`, por lo que siguen al tema y al color de acento. Las animaciones son solo `transform`/`opacity` y se desactivan con `prefers-reduced-motion`.
+- Las ilustraciones 404 y mantenimiento incluyen su rótulo en español dentro de la imagen.
+- **Modo mantenimiento** (sin tocar el backend): define `VITE_MAINTENANCE=true` en Vercel y redespliega, o haz que la API responda `503` con `{ "maintenance": true }`. Un 503 normal no se interpreta como mantenimiento.
+- Para añadir una pose nueva: coloca el WebP en `src/assets/lyria/`, impórtalo en `illustrations.js` y asígnale una escena.
 
 ## Apoyo
 

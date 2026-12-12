@@ -36,7 +36,7 @@ export default function ActivityTab({ data, history, prefs, nav }) {
       <section>
         <SectionTitle icon={History}>Obras recientes</SectionTitle>
         {consulted.length === 0 ? (
-          <EmptyState icon={History}>Aún no has abierto ninguna obra en este dispositivo.</EmptyState>
+          <EmptyState icon={History} scene="reading">Aún no has abierto ninguna obra en este dispositivo.</EmptyState>
         ) : (
           <div className="kv-hscroll">
             {consulted.map(h => (
@@ -60,7 +60,7 @@ export default function ActivityTab({ data, history, prefs, nav }) {
       <section>
         <SectionTitle icon={Activity}>Capítulos leídos</SectionTitle>
         {groups.length === 0 ? (
-          <EmptyState icon={BookOpenCheck}>Tus capítulos leídos aparecerán aquí.</EmptyState>
+          <EmptyState icon={BookOpenCheck} scene="empty">Tus capítulos leídos aparecerán aquí.</EmptyState>
         ) : (
           <div className="space-y-4">
             {groups.map(([label, items]) => (

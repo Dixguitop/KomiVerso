@@ -1,12 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
-import { Loader } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext.js";
+import { useT } from "../../hooks/useT.js";
+import LyriaLoader from "../lyria/LyriaLoader.jsx";
+import LyriaState from "../lyria/LyriaState.jsx";
 import { fetchComments, postComment, deleteComment } from "../../services/commentsService.js";
 import CommentItem from "./CommentItem.jsx";
 import CommentComposer from "./CommentComposer.jsx";
 
 export default function CommentsSection({ mangaId, chapterId, onLoginRequest }) {
   const { user } = useAuth();
+  const t = useT();
   const [comments, setComments] = useState(null);
   const [text, setText] = useState("");
   const [spoiler, setSpoiler] = useState(false);
@@ -77,7 +80,7 @@ export default function CommentsSection({ mangaId, chapterId, onLoginRequest }) 
         />
       </div>
 
-      {comments === null ? <Loader className="animate-spin" size={18} /> : comments.length === 0 ? <p className="text-sm py-4" style={{ color: "var(--muted)" }}>Aún no hay comentarios. ¡Sé el primero!</p> : (
+      {comments === null ? <LyriaLoader variant="inline" /> : comments.length === 0 ? <LyriaState scene="success" compact title={t("lyNoCommentsTitle")} message={t("lyNoCommentsText")} /> : (
         <div className="space-y-3">
           {comments.map(c => (
             <CommentItem

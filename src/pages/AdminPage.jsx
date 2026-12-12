@@ -5,6 +5,8 @@ import { apiJson, authHeaders } from "../services/api.js";
 import { searchManga, clearMangaCaches } from "../services/mangaService.js";
 import Btn from "../components/common/Btn.jsx";
 import NotFoundPage from "./NotFoundPage.jsx";
+import LyriaArt from "../components/lyria/LyriaArt.jsx";
+import LyriaLoader from "../components/lyria/LyriaLoader.jsx";
 
 const POLL_MS = 2000;
 const STATUS_LABEL = {
@@ -159,7 +161,7 @@ export default function AdminPage({ nav, onLoginRequest }) {
     try { setResults((await searchManga({ title: q.trim(), limit: 8 })).list); } catch { setResults([]); }
   };
 
-  if (access === "checking") return <div className="p-6 flex justify-center"><Loader className="animate-spin" /></div>;
+  if (access === "checking") return <LyriaLoader variant="page" />;
   if (access === "denied") {
     // No se revela que existe un panel: sin sesión de admin se muestra una 404 normal.
     return user ? <NotFoundPage nav={nav} /> : (
@@ -206,6 +208,7 @@ export default function AdminPage({ nav, onLoginRequest }) {
         <div className="space-y-3">
           {run ? (
             <>
+              <LyriaArt scene="maintenance" size="lg" />
               <div className="flex items-center justify-between gap-2 text-xs" style={{ color: "var(--muted)" }}>
                 <span>
                   {cancelling || run.cancelling

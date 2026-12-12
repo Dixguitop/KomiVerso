@@ -3,6 +3,7 @@ import { useAuth } from "../../contexts/AuthContext.js";
 import { useT } from "../../hooks/useT.js";
 import Btn from "../common/Btn.jsx";
 import Avatar from "../common/Avatar.jsx";
+import LyriaArt from "../lyria/LyriaArt.jsx";
 
 export default function DrawerMenu({ categories, onClose, onSelectCategory, onOpenProfile, onLogin }) {
   const t = useT();
@@ -17,7 +18,7 @@ export default function DrawerMenu({ categories, onClose, onSelectCategory, onOp
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-4 py-4" style={{ borderBottom: "1px solid var(--border)" }}>
-          <span className="font-black text-lg tracking-tight"><span style={{ color: "var(--accent)" }}>Ly</span>ria</span>
+          <span className="font-black text-lg tracking-tight flex items-center gap-2"><LyriaArt scene="avatar" size={32} aura={false} ground={false} inline /><span><span style={{ color: "var(--accent)" }}>Ly</span>ria</span></span>
           <button onClick={onClose} style={{ color: "var(--muted)" }}><X size={20} /></button>
         </div>
         {user ? (

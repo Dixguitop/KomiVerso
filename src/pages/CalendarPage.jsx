@@ -1,10 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
-import { Calendar as CalendarIcon, RotateCcw, Loader } from "lucide-react";
+import { Calendar as CalendarIcon, RotateCcw } from "lucide-react";
+import { useT } from "../hooks/useT.js";
 import { WEEKDAYS } from "../constants/library.js";
 import { searchManga } from "../services/mangaService.js";
 import MangaCover from "../components/manga/MangaCover.jsx";
+import Btn from "../components/common/Btn.jsx";
+import LyriaState from "../components/lyria/LyriaState.jsx";
+import LyriaLoader from "../components/lyria/LyriaLoader.jsx";
 
 export default function CalendarPage({ nav, library }) {
+  const t = useT();
   const [byDay, setByDay] = useState(null);
   const [onlyFav, setOnlyFav] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -18,7 +23,7 @@ export default function CalendarPage({ nav, library }) {
         r.list.forEach((m, i) => grouped[WEEKDAYS[i % 7]].push(m));
         setByDay(grouped);
       })
-      .catch(() => setByDay(prev => prev || {}))
+      .catch(() => setByDay(prev => prev || "error"))
       .finally(() => setRefreshing(false));
   }, []);
 
@@ -36,7 +41,11 @@ export default function CalendarPage({ nav, library }) {
       </div>
       <p className="text-xs mb-3" style={{ color: "var(--muted)" }}>Estimado según lanzamientos recientes de obras en emisión.</p>
       <label className="flex items-center gap-2 text-xs mb-4"><input type="checkbox" checked={onlyFav} onChange={e => setOnlyFav(e.target.checked)} /> Solo mis favoritos ❤️</label>
-      {byDay === null ? <Loader className="animate-spin" /> : WEEKDAYS.map(day => {
+      {byDay === null ? <LyriaLoader variant="page" /> : byDay === "error" ? (
+        <LyriaState scene="error" title={t("lyErrorTitle")} message={t("lyConnectError")}>
+          <Btn size="sm" variant="outline" onClick={() => load()}>{t("retry")}</Btn>
+        </LyriaState>
+      ) : WEEKDAYS.map(day => {
         const items = (byDay[day] || []).filter(m => !onlyFav || library.isFav(m.id));
         if (onlyFav && items.length === 0) return null;
         return (

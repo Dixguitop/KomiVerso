@@ -1,3 +1,5 @@
+import LyriaArt from "../lyria/LyriaArt.jsx";
+
 export function Card({ accent = false, className = "", children, ...props }) {
   return <div className={`kv-card ${accent ? "kv-card-accent" : ""} ${className}`} {...props}>{children}</div>;
 }
@@ -41,10 +43,10 @@ export function StatCard({ icon, label, value, hint }) {
   );
 }
 
-export function EmptyState({ icon: Icon, children }) {
+export function EmptyState({ icon: Icon, scene, children }) {
   return (
-    <Card className="flex flex-col items-center text-center gap-2 py-8">
-      <IconBadge icon={Icon} locked />
+    <Card className="flex flex-col items-center text-center gap-2 py-6">
+      {scene ? <LyriaArt scene={scene} size="sm" /> : <IconBadge icon={Icon} locked />}
       <p className="text-sm" style={{ color: "var(--muted)" }}>{children}</p>
     </Card>
   );
